@@ -70,7 +70,7 @@ The channel's whole point is cutting through hype. Before export, read the trans
 
 ## Conventions
 
-- Python 3.12 CLI (`simplify ingest|transcribe|plan-check|render|export|doctor`), ffmpeg/ffprobe for media, whisper.cpp (Metal) for transcription, Playwright + Chromium for rendering HTML overlay templates to transparent frames.
+- Python 3.12 CLI (`simplify ingest|transcribe|plan-check|render|color-match|export|doctor`), ffmpeg/ffprobe for media, whisper.cpp (Metal) for transcription, Playwright + Chromium for rendering HTML overlay templates to transparent frames.
 - Every step is re-runnable and reads/writes files in `Work/<take-id>/`. No hidden state.
 - `plan.json` is validated against `schemas/plan.schema.json` before rendering.
 - Prefer fast proxy renders (540×960) while iterating; full res only for final export.
