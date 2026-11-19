@@ -1,0 +1,51 @@
+# Media never goes in git (see CLAUDE.md). Everything lives under $SIMPLIFY_ROOT.
+Raw/
+Work/
+Exports/
+Tools/
+
+# Video
+*.mov
+*.MOV
+*.mp4
+*.MP4
+*.m4v
+*.mkv
+*.webm
+*.hevc
+
+# Audio
+*.wav
+*.WAV
+*.mp3
+*.m4a
+*.aac
+*.flac
+*.ogg
+*.aif
+*.aiff
+
+# Rendered frames, LUTs, models, fonts
+*.png
+*.jpg
+*.jpeg
+*.heic
+*.cube
+*.bin
+*.gguf
+*.ttf
+*.otf
+*.woff
+*.woff2
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+*.egg-info/
+dist/
+build/
+
+# macOS
+.DS_Store
