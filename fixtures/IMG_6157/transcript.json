@@ -1,0 +1,1198 @@
+{
+  "take_id": "IMG_6157",
+  "model": "ggml-base.en.bin",
+  "word_timing": "dtw:base.en",
+  "duration": 72.233,
+  "segments": [
+    {
+      "id": 0,
+      "start": 1.98,
+      "end": 2.98,
+      "text": "What's an AI agent?",
+      "words": [
+        {
+          "word": "What's",
+          "start": 1.98,
+          "p": 0.853,
+          "end": 2.19
+        },
+        {
+          "word": "an",
+          "start": 2.19,
+          "p": 0.988,
+          "end": 2.37
+        },
+        {
+          "word": "AI",
+          "start": 2.37,
+          "p": 0.984,
+          "end": 2.77
+        },
+        {
+          "word": "agent?",
+          "start": 2.77,
+          "p": 0.956,
+          "end": 2.98
+        }
+      ]
+    },
+    {
+      "id": 1,
+      "start": 3.51,
+      "end": 5.56,
+      "text": "Think of it like an intern with a checklist.",
+      "words": [
+        {
+          "word": "Think",
+          "start": 3.51,
+          "p": 0.995,
+          "end": 3.69
+        },
+        {
+          "word": "of",
+          "start": 3.69,
+          "p": 0.993,
+          "end": 3.81
+        },
+        {
+          "word": "it",
+          "start": 3.81,
+          "p": 0.992,
+          "end": 4.37
+        },
+        {
+          "word": "like",
+          "start": 4.37,
+          "p": 0.97,
+          "end": 4.49
+        },
+        {
+          "word": "an",
+          "start": 4.49,
+          "p": 0.987,
+          "end": 4.85
+        },
+        {
+          "word": "intern",
+          "start": 4.85,
+          "p": 0.937,
+          "end": 5.05
+        },
+        {
+          "word": "with",
+          "start": 5.05,
+          "p": 0.992,
+          "end": 5.13
+        },
+        {
+          "word": "a",
+          "start": 5.13,
+          "p": 0.966,
+          "end": 5.35
+        },
+        {
+          "word": "checklist.",
+          "start": 5.35,
+          "p": 0.857,
+          "end": 5.56
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "start": 6.66,
+      "end": 9.81,
+      "text": "A chatbot answers questions and agent does things.",
+      "words": [
+        {
+          "word": "A",
+          "start": 6.66,
+          "p": 0.975,
+          "end": 6.95
+        },
+        {
+          "word": "chatbot",
+          "start": 6.95,
+          "p": 0.503,
+          "end": 7.75
+        },
+        {
+          "word": "answers",
+          "start": 7.75,
+          "p": 0.971,
+          "end": 8.31
+        },
+        {
+          "word": "questions",
+          "start": 8.31,
+          "p": 0.987,
+          "end": 8.73
+        },
+        {
+          "word": "and",
+          "start": 8.73,
+          "p": 0.536,
+          "end": 9.09
+        },
+        {
+          "word": "agent",
+          "start": 9.09,
+          "p": 0.791,
+          "end": 9.49
+        },
+        {
+          "word": "does",
+          "start": 9.49,
+          "p": 0.985,
+          "end": 9.79
+        },
+        {
+          "word": "things.",
+          "start": 9.79,
+          "p": 0.964,
+          "end": 9.81
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "start": 10.77,
+      "end": 13.96,
+      "text": "You give it a goal and it works through those steps to get there.",
+      "words": [
+        {
+          "word": "You",
+          "start": 10.77,
+          "p": 0.997,
+          "end": 10.89
+        },
+        {
+          "word": "give",
+          "start": 10.89,
+          "p": 0.962,
+          "end": 11.01
+        },
+        {
+          "word": "it",
+          "start": 11.01,
+          "p": 0.997,
+          "end": 11.07
+        },
+        {
+          "word": "a",
+          "start": 11.07,
+          "p": 0.998,
+          "end": 11.29
+        },
+        {
+          "word": "goal",
+          "start": 11.29,
+          "p": 0.582,
+          "end": 11.55
+        },
+        {
+          "word": "and",
+          "start": 11.55,
+          "p": 0.91,
+          "end": 11.65
+        },
+        {
+          "word": "it",
+          "start": 11.65,
+          "p": 0.985,
+          "end": 11.87
+        },
+        {
+          "word": "works",
+          "start": 11.87,
+          "p": 0.942,
+          "end": 12.21
+        },
+        {
+          "word": "through",
+          "start": 12.21,
+          "p": 0.807,
+          "end": 12.53
+        },
+        {
+          "word": "those",
+          "start": 12.53,
+          "p": 0.606,
+          "end": 13.05
+        },
+        {
+          "word": "steps",
+          "start": 13.05,
+          "p": 0.984,
+          "end": 13.09
+        },
+        {
+          "word": "to",
+          "start": 13.54,
+          "p": 0.987,
+          "end": 13.65
+        },
+        {
+          "word": "get",
+          "start": 13.65,
+          "p": 0.993,
+          "end": 13.89
+        },
+        {
+          "word": "there.",
+          "start": 13.89,
+          "p": 0.992,
+          "end": 13.96
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "start": 15.54,
+      "end": 18.92,
+      "text": "It breaks that goal into a checklist of steps.",
+      "words": [
+        {
+          "word": "It",
+          "start": 15.54,
+          "p": 0.961,
+          "end": 15.83
+        },
+        {
+          "word": "breaks",
+          "start": 15.83,
+          "p": 0.999,
+          "end": 16.11
+        },
+        {
+          "word": "that",
+          "start": 16.11,
+          "p": 0.996,
+          "end": 16.37
+        },
+        {
+          "word": "goal",
+          "start": 16.37,
+          "p": 0.998,
+          "end": 16.63
+        },
+        {
+          "word": "into",
+          "start": 16.63,
+          "p": 0.997,
+          "end": 16.77
+        },
+        {
+          "word": "a",
+          "start": 16.77,
+          "p": 0.981,
+          "end": 17.13
+        },
+        {
+          "word": "checklist",
+          "start": 17.13,
+          "p": 0.986,
+          "end": 17.6
+        },
+        {
+          "word": "of",
+          "start": 18.25,
+          "p": 0.986,
+          "end": 18.61
+        },
+        {
+          "word": "steps.",
+          "start": 18.61,
+          "p": 0.681,
+          "end": 18.92
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "start": 19.74,
+      "end": 22.57,
+      "text": "Then it uses tools you approve like your calendar,",
+      "words": [
+        {
+          "word": "Then",
+          "start": 19.74,
+          "p": 0.984,
+          "end": 19.87
+        },
+        {
+          "word": "it",
+          "start": 19.87,
+          "p": 0.957,
+          "end": 20.13
+        },
+        {
+          "word": "uses",
+          "start": 20.13,
+          "p": 0.995,
+          "end": 20.43
+        },
+        {
+          "word": "tools",
+          "start": 20.43,
+          "p": 0.989,
+          "end": 20.71
+        },
+        {
+          "word": "you",
+          "start": 20.71,
+          "p": 0.773,
+          "end": 20.93
+        },
+        {
+          "word": "approve",
+          "start": 20.93,
+          "p": 0.652,
+          "end": 21.65
+        },
+        {
+          "word": "like",
+          "start": 21.65,
+          "p": 0.505,
+          "end": 21.79
+        },
+        {
+          "word": "your",
+          "start": 21.79,
+          "p": 0.756,
+          "end": 22.19
+        },
+        {
+          "word": "calendar,",
+          "start": 22.19,
+          "p": 0.962,
+          "end": 22.57
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "start": 22.57,
+      "end": 25.88,
+      "text": "your email, and your web browser to check that checklist off.",
+      "words": [
+        {
+          "word": "your",
+          "start": 22.57,
+          "p": 0.991,
+          "end": 22.93
+        },
+        {
+          "word": "email,",
+          "start": 22.93,
+          "p": 0.477,
+          "end": 23.21
+        },
+        {
+          "word": "and",
+          "start": 23.21,
+          "p": 0.981,
+          "end": 23.33
+        },
+        {
+          "word": "your",
+          "start": 23.33,
+          "p": 0.989,
+          "end": 23.45
+        },
+        {
+          "word": "web",
+          "start": 23.45,
+          "p": 0.969,
+          "end": 23.93
+        },
+        {
+          "word": "browser",
+          "start": 23.93,
+          "p": 1.0,
+          "end": 24.06
+        },
+        {
+          "word": "to",
+          "start": 24.53,
+          "p": 0.937,
+          "end": 24.73
+        },
+        {
+          "word": "check",
+          "start": 24.73,
+          "p": 0.954,
+          "end": 25.13
+        },
+        {
+          "word": "that",
+          "start": 25.13,
+          "p": 0.985,
+          "end": 25.45
+        },
+        {
+          "word": "checklist",
+          "start": 25.45,
+          "p": 0.995,
+          "end": 25.75
+        },
+        {
+          "word": "off.",
+          "start": 25.75,
+          "p": 0.974,
+          "end": 25.88
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "start": 27.3,
+      "end": 29.33,
+      "text": "Say you want to book a client meeting.",
+      "words": [
+        {
+          "word": "Say",
+          "start": 27.3,
+          "p": 0.586,
+          "end": 27.49
+        },
+        {
+          "word": "you",
+          "start": 27.49,
+          "p": 0.982,
+          "end": 27.73
+        },
+        {
+          "word": "want",
+          "start": 27.73,
+          "p": 0.958,
+          "end": 27.81
+        },
+        {
+          "word": "to",
+          "start": 27.81,
+          "p": 0.87,
+          "end": 28.13
+        },
+        {
+          "word": "book",
+          "start": 28.13,
+          "p": 0.996,
+          "end": 28.55
+        },
+        {
+          "word": "a",
+          "start": 28.55,
+          "p": 0.975,
+          "end": 28.89
+        },
+        {
+          "word": "client",
+          "start": 28.89,
+          "p": 0.998,
+          "end": 29.13
+        },
+        {
+          "word": "meeting.",
+          "start": 29.13,
+          "p": 0.784,
+          "end": 29.33
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "start": 30.71,
+      "end": 31.79,
+      "text": "First, it checks your calendar,",
+      "words": [
+        {
+          "word": "First,",
+          "start": 30.71,
+          "p": 0.516,
+          "end": 30.91
+        },
+        {
+          "word": "it",
+          "start": 30.91,
+          "p": 0.996,
+          "end": 31.01
+        },
+        {
+          "word": "checks",
+          "start": 31.01,
+          "p": 0.996,
+          "end": 31.15
+        },
+        {
+          "word": "your",
+          "start": 31.15,
+          "p": 0.995,
+          "end": 31.39
+        },
+        {
+          "word": "calendar,",
+          "start": 31.39,
+          "p": 0.622,
+          "end": 31.79
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "start": 32.32,
+      "end": 35.52,
+      "text": "then it emails the client and then it checks the times.",
+      "words": [
+        {
+          "word": "then",
+          "start": 32.32,
+          "p": 0.996,
+          "end": 32.85
+        },
+        {
+          "word": "it",
+          "start": 32.85,
+          "p": 0.992,
+          "end": 33.17
+        },
+        {
+          "word": "emails",
+          "start": 33.17,
+          "p": 0.936,
+          "end": 33.33
+        },
+        {
+          "word": "the",
+          "start": 33.33,
+          "p": 0.946,
+          "end": 33.57
+        },
+        {
+          "word": "client",
+          "start": 33.57,
+          "p": 0.998,
+          "end": 33.72
+        },
+        {
+          "word": "and",
+          "start": 34.12,
+          "p": 0.557,
+          "end": 34.43
+        },
+        {
+          "word": "then",
+          "start": 34.43,
+          "p": 0.986,
+          "end": 34.83
+        },
+        {
+          "word": "it",
+          "start": 34.83,
+          "p": 0.971,
+          "end": 35.03
+        },
+        {
+          "word": "checks",
+          "start": 35.03,
+          "p": 0.991,
+          "end": 35.21
+        },
+        {
+          "word": "the",
+          "start": 35.21,
+          "p": 0.994,
+          "end": 35.43
+        },
+        {
+          "word": "times.",
+          "start": 35.43,
+          "p": 0.959,
+          "end": 35.52
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "start": 39.81,
+      "end": 41.15,
+      "text": "Say you want to book a client meeting.",
+      "words": [
+        {
+          "word": "Say",
+          "start": 39.81,
+          "p": 0.997,
+          "end": 39.93
+        },
+        {
+          "word": "you",
+          "start": 39.93,
+          "p": 0.989,
+          "end": 40.09
+        },
+        {
+          "word": "want",
+          "start": 40.09,
+          "p": 0.994,
+          "end": 40.17
+        },
+        {
+          "word": "to",
+          "start": 40.17,
+          "p": 0.988,
+          "end": 40.35
+        },
+        {
+          "word": "book",
+          "start": 40.35,
+          "p": 0.999,
+          "end": 40.47
+        },
+        {
+          "word": "a",
+          "start": 40.47,
+          "p": 0.99,
+          "end": 40.73
+        },
+        {
+          "word": "client",
+          "start": 40.73,
+          "p": 1.0,
+          "end": 40.97
+        },
+        {
+          "word": "meeting.",
+          "start": 40.97,
+          "p": 0.909,
+          "end": 41.15
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "start": 41.99,
+      "end": 43.33,
+      "text": "First, it checks your calendar,",
+      "words": [
+        {
+          "word": "First,",
+          "start": 41.99,
+          "p": 0.936,
+          "end": 42.33
+        },
+        {
+          "word": "it",
+          "start": 42.33,
+          "p": 0.999,
+          "end": 42.53
+        },
+        {
+          "word": "checks",
+          "start": 42.53,
+          "p": 0.999,
+          "end": 42.71
+        },
+        {
+          "word": "your",
+          "start": 42.71,
+          "p": 0.998,
+          "end": 43.01
+        },
+        {
+          "word": "calendar,",
+          "start": 43.01,
+          "p": 0.876,
+          "end": 43.33
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "start": 43.78,
+      "end": 45.22,
+      "text": "then it emails the client,",
+      "words": [
+        {
+          "word": "then",
+          "start": 43.78,
+          "p": 0.999,
+          "end": 44.27
+        },
+        {
+          "word": "it",
+          "start": 44.27,
+          "p": 0.995,
+          "end": 44.57
+        },
+        {
+          "word": "emails",
+          "start": 44.57,
+          "p": 0.966,
+          "end": 44.75
+        },
+        {
+          "word": "the",
+          "start": 44.75,
+          "p": 0.992,
+          "end": 45.03
+        },
+        {
+          "word": "client,",
+          "start": 45.03,
+          "p": 0.832,
+          "end": 45.22
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "start": 45.81,
+      "end": 46.92,
+      "text": "then it confirms the times.",
+      "words": [
+        {
+          "word": "then",
+          "start": 45.81,
+          "p": 0.998,
+          "end": 45.99
+        },
+        {
+          "word": "it",
+          "start": 45.99,
+          "p": 0.998,
+          "end": 46.35
+        },
+        {
+          "word": "confirms",
+          "start": 46.35,
+          "p": 0.998,
+          "end": 46.59
+        },
+        {
+          "word": "the",
+          "start": 46.59,
+          "p": 0.997,
+          "end": 46.85
+        },
+        {
+          "word": "times.",
+          "start": 46.85,
+          "p": 0.984,
+          "end": 46.92
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "start": 48.61,
+      "end": 49.67,
+      "text": "Like any good intern,",
+      "words": [
+        {
+          "word": "Like",
+          "start": 48.61,
+          "p": 0.99,
+          "end": 48.91
+        },
+        {
+          "word": "any",
+          "start": 48.91,
+          "p": 0.99,
+          "end": 49.11
+        },
+        {
+          "word": "good",
+          "start": 49.11,
+          "p": 0.999,
+          "end": 49.27
+        },
+        {
+          "word": "intern,",
+          "start": 49.27,
+          "p": 0.961,
+          "end": 49.67
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "start": 50.32,
+      "end": 52.77,
+      "text": "it should report back to you before anything important goes out.",
+      "words": [
+        {
+          "word": "it",
+          "start": 50.32,
+          "p": 0.997,
+          "end": 50.49
+        },
+        {
+          "word": "should",
+          "start": 50.49,
+          "p": 0.988,
+          "end": 50.73
+        },
+        {
+          "word": "report",
+          "start": 50.73,
+          "p": 0.995,
+          "end": 51.03
+        },
+        {
+          "word": "back",
+          "start": 51.03,
+          "p": 1.0,
+          "end": 51.25
+        },
+        {
+          "word": "to",
+          "start": 51.25,
+          "p": 0.994,
+          "end": 51.29
+        },
+        {
+          "word": "you",
+          "start": 51.29,
+          "p": 0.94,
+          "end": 51.53
+        },
+        {
+          "word": "before",
+          "start": 51.53,
+          "p": 0.919,
+          "end": 51.81
+        },
+        {
+          "word": "anything",
+          "start": 51.81,
+          "p": 0.928,
+          "end": 52.15
+        },
+        {
+          "word": "important",
+          "start": 52.15,
+          "p": 0.965,
+          "end": 52.49
+        },
+        {
+          "word": "goes",
+          "start": 52.49,
+          "p": 0.991,
+          "end": 52.73
+        },
+        {
+          "word": "out.",
+          "start": 52.73,
+          "p": 0.993,
+          "end": 52.77
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "start": 53.72,
+      "end": 55.0,
+      "text": "Agent can misread a step.",
+      "words": [
+        {
+          "word": "Agent",
+          "start": 53.72,
+          "p": 0.941,
+          "end": 54.21
+        },
+        {
+          "word": "can",
+          "start": 54.21,
+          "p": 0.975,
+          "end": 54.43
+        },
+        {
+          "word": "misread",
+          "start": 54.43,
+          "p": 0.928,
+          "end": 54.67
+        },
+        {
+          "word": "a",
+          "start": 54.67,
+          "p": 0.993,
+          "end": 54.91
+        },
+        {
+          "word": "step.",
+          "start": 54.91,
+          "p": 0.983,
+          "end": 55.0
+        }
+      ]
+    },
+    {
+      "id": 17,
+      "start": 57.04,
+      "end": 58.41,
+      "text": "Agents can misread a step,",
+      "words": [
+        {
+          "word": "Agents",
+          "start": 57.04,
+          "p": 0.679,
+          "end": 57.53
+        },
+        {
+          "word": "can",
+          "start": 57.53,
+          "p": 0.995,
+          "end": 57.81
+        },
+        {
+          "word": "misread",
+          "start": 57.81,
+          "p": 0.993,
+          "end": 58.07
+        },
+        {
+          "word": "a",
+          "start": 58.07,
+          "p": 0.997,
+          "end": 58.33
+        },
+        {
+          "word": "step,",
+          "start": 58.33,
+          "p": 0.683,
+          "end": 58.41
+        }
+      ]
+    },
+    {
+      "id": 18,
+      "start": 58.97,
+      "end": 60.87,
+      "text": "so you still have to check it's work.",
+      "words": [
+        {
+          "word": "so",
+          "start": 58.97,
+          "p": 0.996,
+          "end": 59.13
+        },
+        {
+          "word": "you",
+          "start": 59.13,
+          "p": 0.997,
+          "end": 59.35
+        },
+        {
+          "word": "still",
+          "start": 59.35,
+          "p": 0.991,
+          "end": 59.53
+        },
+        {
+          "word": "have",
+          "start": 59.53,
+          "p": 0.998,
+          "end": 59.65
+        },
+        {
+          "word": "to",
+          "start": 59.65,
+          "p": 0.999,
+          "end": 59.93
+        },
+        {
+          "word": "check",
+          "start": 59.93,
+          "p": 0.999,
+          "end": 60.04
+        },
+        {
+          "word": "it's",
+          "start": 60.61,
+          "p": 0.26,
+          "end": 60.83
+        },
+        {
+          "word": "work.",
+          "start": 60.83,
+          "p": 0.999,
+          "end": 60.87
+        }
+      ]
+    },
+    {
+      "id": 19,
+      "start": 63.09,
+      "end": 66.08,
+      "text": "A chatbot gives you answers and agent does the steps.",
+      "words": [
+        {
+          "word": "A",
+          "start": 63.09,
+          "p": 0.992,
+          "end": 63.25
+        },
+        {
+          "word": "chatbot",
+          "start": 63.25,
+          "p": 0.988,
+          "end": 63.69
+        },
+        {
+          "word": "gives",
+          "start": 63.69,
+          "p": 0.995,
+          "end": 63.85
+        },
+        {
+          "word": "you",
+          "start": 63.85,
+          "p": 0.998,
+          "end": 64.21
+        },
+        {
+          "word": "answers",
+          "start": 64.21,
+          "p": 0.972,
+          "end": 64.57
+        },
+        {
+          "word": "and",
+          "start": 64.57,
+          "p": 0.795,
+          "end": 64.89
+        },
+        {
+          "word": "agent",
+          "start": 64.89,
+          "p": 0.928,
+          "end": 65.39
+        },
+        {
+          "word": "does",
+          "start": 65.39,
+          "p": 0.975,
+          "end": 65.57
+        },
+        {
+          "word": "the",
+          "start": 65.57,
+          "p": 0.992,
+          "end": 65.85
+        },
+        {
+          "word": "steps.",
+          "start": 65.85,
+          "p": 0.944,
+          "end": 66.08
+        }
+      ]
+    },
+    {
+      "id": 20,
+      "start": 66.58,
+      "end": 67.72,
+      "text": "You are still the manager.",
+      "words": [
+        {
+          "word": "You",
+          "start": 66.58,
+          "p": 0.999,
+          "end": 66.95
+        },
+        {
+          "word": "are",
+          "start": 66.95,
+          "p": 0.993,
+          "end": 67.11
+        },
+        {
+          "word": "still",
+          "start": 67.11,
+          "p": 0.995,
+          "end": 67.25
+        },
+        {
+          "word": "the",
+          "start": 67.25,
+          "p": 0.953,
+          "end": 67.53
+        },
+        {
+          "word": "manager.",
+          "start": 67.53,
+          "p": 0.974,
+          "end": 67.72
+        }
+      ]
+    },
+    {
+      "id": 21,
+      "start": 68.92,
+      "end": 71.0,
+      "text": "That was simple. Let's see what we can simplify next.",
+      "words": [
+        {
+          "word": "That",
+          "start": 68.92,
+          "p": 0.998,
+          "end": 69.07
+        },
+        {
+          "word": "was",
+          "start": 69.07,
+          "p": 0.995,
+          "end": 69.39
+        },
+        {
+          "word": "simple.",
+          "start": 69.39,
+          "p": 0.949,
+          "end": 69.83
+        },
+        {
+          "word": "Let's",
+          "start": 69.83,
+          "p": 0.552,
+          "end": 70.03
+        },
+        {
+          "word": "see",
+          "start": 70.03,
+          "p": 0.995,
+          "end": 70.15
+        },
+        {
+          "word": "what",
+          "start": 70.15,
+          "p": 0.981,
+          "end": 70.25
+        },
+        {
+          "word": "we",
+          "start": 70.25,
+          "p": 0.998,
+          "end": 70.37
+        },
+        {
+          "word": "can",
+          "start": 70.37,
+          "p": 0.999,
+          "end": 70.65
+        },
+        {
+          "word": "simplify",
+          "start": 70.65,
+          "p": 0.996,
+          "end": 70.88
+        },
+        {
+          "word": "next.",
+          "start": 70.88,
+          "p": 0.995,
+          "end": 71.0
+        }
+      ]
+    }
+  ]
+}

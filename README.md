@@ -34,7 +34,7 @@ Brand fonts (Fraunces, Inter, JetBrains Mono) can go in `Tools/Fonts` or be inst
 | `simplify doctor` | done |
 | `simplify ingest <file>` | done: writes `probe.json`, `audio_report.json`, `audio16k.wav`, `ch1_48k.wav`, `ch2_48k.wav` to `Work/<take-id>/` |
 | `simplify transcribe <take-id>` | done: writes `transcript.json` (segments with per-word times), `transcript.txt`, `silences.json`, `whisper_raw.json` |
-| `simplify plan-check <take-id>` | #4 |
+| `simplify plan-check <take-id or folder>` | done: validates `plan.json` against `schemas/plan.schema.json` and the rules below |
 | `simplify render <take-id> [--proxy]` | #5 |
 | `simplify color-match <take-ids...>` | #9 |
 | `simplify export <take-id>` | #10 |
@@ -48,6 +48,49 @@ Brand fonts (Fraunces, Inter, JetBrains Mono) can go in `Tools/Fonts` or be inst
 - A word ends at the next word's start, or where a pause begins if that's sooner.
 
 On the fixture, all 21 line starts land within 80 ms of the audio onset. Mid-line words rely on DTW alone; spot-check them by ear.
+
+## Writing the edit plan
+
+Claude writes `Work/<take-id>/plan.json` and `plan.md`; render builds the cut from the plan; nothing is decided in code. The reference example is [`fixtures/IMG_6157/`](fixtures/IMG_6157/) (plan, summary, and the transcript, silences and probe it was written from).
+
+**Inputs:** `transcript.json` (word times), `silences.json`, `audio_report.json` (clipping, dropouts), and the outline from the take's Notion card. The edit follows what Geo actually said, not the outline.
+
+**Every time in the plan is a source time**: seconds into the original take, read straight off `transcript.json`. Render maps them onto the cut.
+
+1. **Keep.** Read `transcript.txt` and find restarts: Geo stops and says the whole sentence again. Keep the last complete attempt. Make `keep` spans that start about 0.08 s before the first word and end about 0.15 s after the last, so a join leaves about a 0.25 s pause. The first span starts on the first word (no intro). Don't trim pauses inside a span; `pause_target` does that.
+2. **Captions.** 3 to 5 words, at most 2 lines, from a word's start to a word's end. Use Geo's words; fix spelling only (its/it's, "an agent" misheard as "and agent"). Highlight one or two key words per chunk, as they're written in `text`.
+3. **Overlays.** `card` in the upper third for a quick point (`box` in output pixels, clear of the bottom 20% and right 10%). One `blueprint-steps` full-screen cut for the core analogy, with each `reveal` on the word Geo says it on (set `word` so plan-check can confirm). `signoff` for the end beat.
+4. **Sound.** `hit` on the hook, `pop` for cards, `whoosh` into and out of full-screen, `tick` per checklist step, `ding` on the takeaway. Quiet: -20 to -24 dB.
+5. **Flags.** Read the transcript for claims about what AI can do and flag anything overstated (`fact-check`), plus dropouts and clipping from `audio_report.json`, caption spelling fixes (`wording`), and length. Never cut a problem silently.
+6. Run `simplify plan-check <take-id>` until it shows 0 errors. Warnings are for Geo.
+
+**plan-check rules.** Errors: schema; keep spans in order and inside the take; the cut opens within 0.25 s of the first word; captions 3 to 5 words, 2 lines at most (estimated at 22 characters a line until #6 measures real widths), in kept material and not overlapping; highlights present in the text; overlays in kept material and inside the safe zone; reveals inside their overlay and in order; sfx in kept material. Warnings: a keep edge cutting into a word, a caption edge off a word edge, a reveal not on its `word`, a cue inside the part of a pause render removes, missing SFX files, cut length outside 45 to 75 s.
+
+### `plan.md`
+
+A short summary Geo can read in a minute. Times are positions in the original take.
+
+```markdown
+# <take-id>: <title>
+
+**Cut:** about N s from an M s take. K pieces kept, R retakes removed, pauses trimmed to P s.
+Times below are positions in the original take.
+
+## Needs your call
+- Decisions only Geo can make (length, unconfirmed wording, anything flagged).
+
+## Cuts
+| Removed | Why |
+
+## On screen
+- Hook, cards, the full-screen visual and what it reveals on which word, takeaway, sign-off.
+
+## Fact check
+- Claim, timestamp, what's off, a suggested fix.
+
+## Caption fixes
+- Spelling changes from the transcript.
+```
 
 ## Tests
 

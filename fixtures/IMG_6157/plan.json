@@ -1,0 +1,105 @@
+{
+  "version": 1,
+  "take_id": "IMG_6157",
+  "title": "What's an AI agent?",
+  "pause_target": 0.25,
+  "keep": [
+    { "in": 1.90, "out": 26.03, "note": "Hook through 'check that checklist off.'" },
+    { "in": 39.73, "out": 52.92, "note": "Retake of the meeting example (cut the first try at 27.3-35.5) through 'goes out.'" },
+    { "in": 56.96, "out": 71.15, "note": "'Agents can misread a step' (cut the false start at 53.7) through the sign-off" }
+  ],
+  "captions": [
+    { "start": 1.98, "end": 2.98, "text": "What's an AI agent?", "highlight": ["agent?"] },
+    { "start": 3.51, "end": 4.49, "text": "Think of it like" },
+    { "start": 4.49, "end": 5.56, "text": "an intern with a checklist.", "highlight": ["intern", "checklist."] },
+    { "start": 6.66, "end": 8.73, "text": "A chatbot answers questions,", "highlight": ["answers"] },
+    { "start": 8.73, "end": 9.81, "text": "an agent does things.", "highlight": ["does"] },
+    { "start": 10.77, "end": 11.55, "text": "You give it a goal", "highlight": ["goal"] },
+    { "start": 11.55, "end": 12.53, "text": "and it works through" },
+    { "start": 12.53, "end": 13.96, "text": "those steps to get there." },
+    { "start": 15.54, "end": 16.63, "text": "It breaks that goal" },
+    { "start": 16.63, "end": 18.92, "text": "into a checklist of steps.", "highlight": ["checklist"] },
+    { "start": 19.74, "end": 20.71, "text": "Then it uses tools", "highlight": ["tools"] },
+    { "start": 20.71, "end": 21.79, "text": "you approve, like", "highlight": ["approve,"] },
+    { "start": 21.79, "end": 23.21, "text": "your calendar, your email," },
+    { "start": 23.21, "end": 24.06, "text": "and your web browser" },
+    { "start": 24.53, "end": 25.88, "text": "to check that checklist off." },
+    { "start": 39.81, "end": 40.47, "text": "Say you want to book" },
+    { "start": 40.47, "end": 41.15, "text": "a client meeting.", "highlight": ["meeting."] },
+    { "start": 41.99, "end": 43.33, "text": "First, it checks your calendar," },
+    { "start": 43.78, "end": 45.22, "text": "then it emails the client," },
+    { "start": 45.81, "end": 46.92, "text": "then it confirms the times." },
+    { "start": 48.61, "end": 49.67, "text": "Like any good intern,", "highlight": ["intern,"] },
+    { "start": 50.32, "end": 51.25, "text": "it should report back", "highlight": ["report"] },
+    { "start": 51.25, "end": 51.81, "text": "to you before" },
+    { "start": 51.81, "end": 52.77, "text": "anything important goes out." },
+    { "start": 57.04, "end": 58.41, "text": "Agents can misread a step,", "highlight": ["misread"] },
+    { "start": 58.97, "end": 59.93, "text": "so you still have to" },
+    { "start": 59.93, "end": 60.87, "text": "check its work.", "highlight": ["check"] },
+    { "start": 63.09, "end": 64.57, "text": "A chatbot gives you answers,", "highlight": ["answers,"] },
+    { "start": 64.57, "end": 66.08, "text": "an agent does the steps.", "highlight": ["steps."] },
+    { "start": 66.58, "end": 67.72, "text": "You are still the manager.", "highlight": ["manager."] },
+    { "start": 68.92, "end": 69.83, "text": "That was simple." },
+    { "start": 69.83, "end": 70.37, "text": "Let's see what we" },
+    { "start": 70.37, "end": 71.00, "text": "can simplify next.", "highlight": ["simplify"] }
+  ],
+  "overlays": [
+    {
+      "template": "card",
+      "start": 3.51,
+      "end": 6.66,
+      "box": { "x": 90, "y": 300, "w": 860, "h": 300 },
+      "props": { "label": "// AI AGENT", "text": "An intern with a checklist" }
+    },
+    {
+      "template": "blueprint-steps",
+      "start": 39.81,
+      "end": 48.61,
+      "fullscreen": true,
+      "props": {
+        "label": "// AGENT AT WORK",
+        "goal": "Book a client meeting",
+        "steps": ["Check your calendar", "Email the client", "Confirm the times"],
+        "done": "Done"
+      },
+      "reveals": [
+        { "item": "goal", "at": 40.35, "word": "book" },
+        { "item": "step-1", "at": 42.53, "word": "checks" },
+        { "item": "step-2", "at": 44.57, "word": "emails" },
+        { "item": "step-3", "at": 46.35, "word": "confirms" },
+        { "item": "done", "at": 47.0 }
+      ]
+    },
+    {
+      "template": "signoff",
+      "start": 68.92,
+      "end": 71.15,
+      "box": { "x": 90, "y": 300, "w": 860, "h": 360 },
+      "props": { "text": "Let's see what we can simplify next.", "handle": "@geosimplifiesai" }
+    }
+  ],
+  "sfx": [
+    { "at": 1.98, "sound": "hit", "gain_db": -22 },
+    { "at": 3.51, "sound": "pop", "gain_db": -22 },
+    { "at": 39.81, "sound": "whoosh", "gain_db": -20 },
+    { "at": 42.53, "sound": "tick", "gain_db": -24 },
+    { "at": 44.57, "sound": "tick", "gain_db": -24 },
+    { "at": 46.35, "sound": "tick", "gain_db": -24 },
+    { "at": 48.61, "sound": "whoosh", "gain_db": -22 },
+    { "at": 66.58, "sound": "ding", "gain_db": -22 },
+    { "at": 68.92, "sound": "pop", "gain_db": -24 }
+  ],
+  "music": { "youtube": true, "track": null, "gain_db": -26 },
+  "color": { "exposure": 0, "contrast": 1, "saturation": 1, "temperature": 0, "tint": 0, "white_card": null, "lut": null },
+  "flags": [
+    { "type": "length", "note": "The cut is about 40 s with pauses trimmed to 0.25 s, under the 45 s minimum (outlines usually aim for 50 to 60). You talk at a quick pace and cutting the two retakes removes about 18 s. Options: keep it short, raise pause_target to 0.5 s (about 44.5 s, still just under), or add a line." },
+    { "type": "fact-check", "at": 6.66, "note": "'A chatbot answers questions, an agent does things.' Fine as a simplification, but many chatbots now take actions too (search, run code, book things). 'A plain chatbot' would make it airtight. Same idea again at 63.1." },
+    { "type": "fact-check", "at": 50.32, "note": "'It should report back to you before anything important goes out.' Good advice, but agents only do this when they're set up to ask first. 'Should' carries that; worth keeping the word." },
+    { "type": "wording", "at": 8.73, "note": "Whisper heard 'and agent does things'; captions say 'an agent'. Same at 64.6." },
+    { "type": "wording", "at": 60.61, "note": "Captions use 'its work' (the transcript had 'it's')." },
+    { "type": "wording", "at": 69.83, "note": "You say 'Let's see what we can simplify next.' Official sign-off wording is unconfirmed; captions and the sign-off card follow what you said." },
+    { "type": "other", "at": 27.30, "note": "Cut the first try at the meeting example (27.3-35.5, it ended 'checks the times'); kept the retake at 39.8 that says 'confirms the times'." },
+    { "type": "other", "at": 53.72, "note": "Cut the false start at 53.7 (whisper heard 'Agent can misread a step'; an earlier transcript has 'You can'). Kept 'Agents can misread a step' at 57.0." },
+    { "type": "other", "at": 68.92, "note": "The sign-off card repeats the caption text. Say if you'd rather drop one of them." }
+  ]
+}
