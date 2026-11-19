@@ -10,7 +10,6 @@ from simplify.config import load_config
 
 # Subcommand -> GitHub issue that implements it.
 STUBS = {
-    "ingest": 2,
     "transcribe": 3,
     "plan-check": 4,
     "render": 5,
@@ -57,6 +56,19 @@ def main(argv: list[str] | None = None) -> int:
         return run_doctor(config)
 
     config.ensure_dirs()
+
+    if args.command == "ingest":
+        from simplify.ingest import ingest, summary_lines
+        from simplify.media import MediaError
+
+        try:
+            result = ingest(config, args.file)
+        except MediaError as e:
+            print(f"simplify ingest: {e}", file=sys.stderr)
+            return 1
+        print("\n".join(summary_lines(result)))
+        return 0
+
     issue = STUBS[args.command]
     print(f"simplify {args.command}: not implemented yet (issue #{issue})", file=sys.stderr)
     return 2
