@@ -6,7 +6,6 @@ from simplify import cli
 @pytest.mark.parametrize(
     "argv",
     [
-        ["transcribe", "IMG_6157"],
         ["plan-check", "IMG_6157"],
         ["render", "IMG_6157", "--proxy"],
         ["color-match", "A", "B"],

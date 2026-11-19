@@ -10,7 +10,6 @@ from simplify.config import load_config
 
 # Subcommand -> GitHub issue that implements it.
 STUBS = {
-    "transcribe": 3,
     "plan-check": 4,
     "render": 5,
     "color-match": 9,
@@ -67,6 +66,21 @@ def main(argv: list[str] | None = None) -> int:
             print(f"simplify ingest: {e}", file=sys.stderr)
             return 1
         print("\n".join(summary_lines(result)))
+        return 0
+
+    if args.command == "transcribe":
+        from simplify.media import MediaError
+        from simplify.transcribe import transcribe
+
+        try:
+            result = transcribe(config, args.take_id)
+        except MediaError as e:
+            print(f"simplify transcribe: {e}", file=sys.stderr)
+            return 1
+        t, s = result["transcript"], result["silences"]["silences"]
+        words = sum(len(seg["words"]) for seg in t["segments"])
+        print(f"transcribed {t['take_id']} -> {result['work']}")
+        print(f"  {len(t['segments'])} segments, {words} words, {len(s)} silences; timing {t['word_timing']}")
         return 0
 
     issue = STUBS[args.command]
