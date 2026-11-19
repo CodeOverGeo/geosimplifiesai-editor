@@ -10,7 +10,6 @@ from simplify.config import load_config
 
 # Subcommand -> GitHub issue that implements it.
 STUBS = {
-    "plan-check": 4,
     "render": 5,
     "color-match": 9,
     "export": 10,
@@ -29,7 +28,7 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("take_id")
 
     s = sub.add_parser("plan-check", help="validate Work/<take-id>/plan.json")
-    s.add_argument("take_id")
+    s.add_argument("take_id", help="take-id in Work/, or a folder holding plan.json")
 
     s = sub.add_parser("render", help="build the cut from plan.json")
     s.add_argument("take_id")
@@ -82,6 +81,25 @@ def main(argv: list[str] | None = None) -> int:
         print(f"transcribed {t['take_id']} -> {result['work']}")
         print(f"  {len(t['segments'])} segments, {words} words, {len(s)} silences; timing {t['word_timing']}")
         return 0
+
+    if args.command == "plan-check":
+        from pathlib import Path
+
+        from simplify.plan_check import load_and_check
+
+        given = Path(args.take_id).expanduser()
+        work = given if given.is_dir() else config.work / args.take_id
+        issues, summary = load_and_check(work, sfx_dir=config.sfx)
+        errors = [i for i in issues if i.level == "error"]
+        print(f"plan-check {work / 'plan.json'}")
+        for i in issues:
+            print(i.line())
+        if summary:
+            length = f", cut about {summary['cut_seconds']} s" if "cut_seconds" in summary else ""
+            print(f"  {summary['keeps']} keeps, {summary['captions']} captions, "
+                  f"{summary['overlays']} overlays, {summary['sfx']} sfx{length}")
+        print(f"{len(errors)} error(s), {len(issues) - len(errors)} warning(s).")
+        return 1 if errors else 0
 
     issue = STUBS[args.command]
     print(f"simplify {args.command}: not implemented yet (issue #{issue})", file=sys.stderr)

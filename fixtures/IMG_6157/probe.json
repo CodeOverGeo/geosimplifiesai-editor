@@ -1,0 +1,34 @@
+{
+  "take_id": "IMG_6157",
+  "source": "IMG_6157.MOV",
+  "duration": 72.235,
+  "container": "mov,mp4,m4a,3gp,3g2,mj2",
+  "video": {
+    "codec": "hevc",
+    "profile": "Main",
+    "width": 3840,
+    "height": 2160,
+    "rotation": -90,
+    "display_width": 2160,
+    "display_height": 3840,
+    "orientation": "vertical",
+    "fps": 30.0,
+    "avg_fps": 29.999,
+    "variable_frame_rate": false,
+    "pix_fmt": "yuv420p",
+    "color": {
+      "space": "bt709",
+      "transfer": "bt709",
+      "primaries": "bt709",
+      "range": "tv"
+    },
+    "bt709": true
+  },
+  "audio": {
+    "codec": "aac",
+    "channels": 2,
+    "layout": "stereo",
+    "sample_rate": 48000
+  },
+  "warnings": []
+}

@@ -1,0 +1,13 @@
+{
+  "sample_rate": 48000,
+  "main_channel": 1,
+  "safety_channel": 2,
+  "peak_dbfs": {
+    "ch1": -4.6,
+    "ch2": -10.62
+  },
+  "ch2_gain_db": 6.02,
+  "clipped": [],
+  "dropouts": [],
+  "flags": []
+}
