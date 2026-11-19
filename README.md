@@ -32,7 +32,7 @@ Brand fonts (Fraunces, Inter, JetBrains Mono) can go in `Tools/Fonts` or be inst
 | Command | Status |
 |---|---|
 | `simplify doctor` | done |
-| `simplify ingest <file>` | #2 |
+| `simplify ingest <file>` | done: writes `probe.json`, `audio_report.json`, `audio16k.wav`, `ch1_48k.wav`, `ch2_48k.wav` to `Work/<take-id>/` |
 | `simplify transcribe <take-id>` | #3 |
 | `simplify plan-check <take-id>` | #4 |
 | `simplify render <take-id> [--proxy]` | #5 |
