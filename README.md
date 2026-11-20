@@ -34,6 +34,7 @@ Brand fonts (Fraunces, Inter, JetBrains Mono) can go in `Tools/Fonts` or be inst
 | `simplify doctor` | done |
 | `simplify ingest <file>` | done: writes `probe.json`, `audio_report.json`, `audio16k.wav`, `ch1_48k.wav`, `ch2_48k.wav` to `Work/<take-id>/` |
 | `simplify transcribe <take-id>` | done: writes `transcript.json` (segments with per-word times), `transcript.txt`, `silences.json`, `whisper_raw.json` |
+| `simplify draft-plan <take-id> [--force] [--no-face]` | done: drafts `plan.json` and `plan.md` from the transcript (restart cuts, keeps, captions, zoom center from face detection, card box, hook sfx, flags) |
 | `simplify plan-check <take-id or folder>` | done: validates `plan.json` against `schemas/plan.schema.json` and the rules below |
 | `simplify render <take-id> [--proxy]` | done through audio: `timemap.json`, `cut[_proxy].mov`, `mix_nomusic.wav`, `mix_yt.wav`, `assets.json`, `audio_mix.json`, then `render_proxy.mp4` (540x960) or `render.mp4` (1080x1920) with overlays, captions and the no-music mix. No `.srt` sidecar: an uploaded caption file would add the platform's captions on top of ours. Color from the plan is applied in the cut pass (`color.cube`, `color.json`) |
 | `simplify color-match <take-ids...> [--write]` | done: suggests `color` settings so a batch matches (`Work/color_match.json`); `--write` puts them in each plan |
@@ -53,6 +54,8 @@ On the fixture, all 21 line starts land within 80 ms of the audio onset. Mid-lin
 ## Writing the edit plan
 
 Claude writes `Work/<take-id>/plan.json` and `plan.md`; render builds the cut from the plan; nothing is decided in code. The reference example is [`fixtures/IMG_6157/`](fixtures/IMG_6157/) (plan, summary, and the transcript, silences and probe it was written from).
+
+**Start with `simplify draft-plan <take-id>`.** It cuts restarts (a line whose first three words repeat a line from the last 20 s; the earlier attempt and everything up to the retake go), pads keep spans, chunks captions (3 to 5 words, natural breaks, never ending on "a"/"the"/"to", measured to 2 lines), finds Geo's face in a few frames to set `zoom.center` and a card box that clears it, adds a `hit` on the hook and the music bed if there's exactly one, and turns dropouts and unfixable clipping into flags. On the fixture it matches the hand-written plan's cuts within 0.1 s and 29 of 33 caption starts. Then review and finish it:
 
 **Inputs:** `transcript.json` (word times), `silences.json`, `audio_report.json` (clipping, dropouts), and the outline from the take's Notion card. The edit follows what Geo actually said, not the outline.
 
