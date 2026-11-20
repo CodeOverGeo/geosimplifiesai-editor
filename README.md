@@ -35,8 +35,9 @@ Brand fonts (Fraunces, Inter, JetBrains Mono) can go in `Tools/Fonts` or be inst
 | `simplify ingest <file>` | done: writes `probe.json`, `audio_report.json`, `audio16k.wav`, `ch1_48k.wav`, `ch2_48k.wav` to `Work/<take-id>/` |
 | `simplify transcribe <take-id>` | done: writes `transcript.json` (segments with per-word times), `transcript.txt`, `silences.json`, `whisper_raw.json` |
 | `simplify plan-check <take-id or folder>` | done: validates `plan.json` against `schemas/plan.schema.json` and the rules below |
-| `simplify render <take-id> [--proxy]` | rough cut done: `timemap.json` plus `render_proxy.mp4` (540x960) or `render.mp4` (1080x1920). Captions burned in from `captions.ass`. No `.srt` sidecar: an uploaded caption file would add the platform's captions on top of ours. Overlays, audio and color come in #7 to #9 |
+| `simplify render <take-id> [--proxy]` | done through overlays: `timemap.json`, `cut[_proxy].mov`, then `render_proxy.mp4` (540x960) or `render.mp4` (1080x1920) with overlays and captions burned in. No `.srt` sidecar: an uploaded caption file would add the platform's captions on top of ours. Audio and color come in #8 and #9 |
 | `simplify color-match <take-ids...>` | #9 |
+| `simplify style-test [--footage IMG] [--proxy]` | done: renders the locked look (`templates/style-test`) |
 | `simplify export <take-id>` | #10 |
 
 ## Word timing
@@ -101,6 +102,18 @@ Fraunces ships as a variable font whose default is Black weight with the "wonky"
 - Bottom line's baseline at y 1400: chest level, above the bottom 20%.
 - White text, navy outline and soft shadow; highlighted words in `#EA580C`.
 - A caption shows from its first word to its last plus 0.12 s; gaps under 0.35 s between captions are closed so they don't flicker.
+
+## Overlays
+
+Templates live in `templates/` (`card`, `blueprint-steps`, `signoff`; shared `base.css` and `runtime.js`). Each is a page whose `window.renderFrame({t, duration, props, reveals, box})` draws one moment, so frames are reproducible. Render loads it in Playwright's Chromium with the brand fonts from `Tools/Fonts`, screenshots every frame at 30 fps with a transparent background, and saves each as RGBA (Chromium writes fully opaque frames as RGB; a format switch mid-sequence makes ffmpeg drop frames). Frames are cached in `Work/<take-id>/overlays/<quality>/<hash>/`.
+
+- `card`: floating upper-third card, mono label plus a Fraunces line. Pops in, holds, fades.
+- `blueprint-steps`: full-screen Dark Blueprint cut. Goal, then a checklist that's visible but dim and ticks orange at each `step-N` reveal (the word Geo says it on), then Done. Content stays above y 1150 so captions fit underneath.
+- `signoff`: the catchphrase as Geo said it plus the handle. Set `hide_captions` on it so the words appear once.
+
+Render runs in two passes: the cut (pieces joined, scaled) into `cut[_proxy].mov` with uncompressed audio, then overlays and captions on top of that and the delivery encode. One pass with ~20 seeked inputs plus overlay inputs stalled ffmpeg.
+
+`templates/style-test/` is the locked look: `simplify style-test --footage <avatar.png>` renders it. A change that alters that video is a brand change; check it with Geo.
 
 ## Tests
 

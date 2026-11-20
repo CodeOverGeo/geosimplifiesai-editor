@@ -1,0 +1,115 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="base.css">
+<style>
+  #stage { position: absolute; inset: 0; }
+  .label { position: absolute; left: 90px; top: 236px; color: var(--blue); font-size: 36px; }
+  .goal {
+    position: absolute; left: 90px; top: 320px; width: 852px;
+    padding: 30px 40px; border-radius: 24px;
+    border: 3px solid var(--orange); background: rgba(15, 23, 42, 0.85);
+    box-shadow: 0 0 0 8px rgba(234, 88, 12, 0.10);
+  }
+  .goal .tag { color: var(--orange); font-size: 30px; margin-bottom: 10px; }
+  .goal .text { color: var(--paper); font-size: 64px; line-height: 1.1; }
+  .rail { position: absolute; left: 150px; width: 0; border-left: 3px dashed rgba(96, 165, 250, 0.55); }
+  .step { position: absolute; left: 118px; display: flex; align-items: center; gap: 30px; }
+  .box {
+    width: 64px; height: 64px; flex: none; border-radius: 14px;
+    border: 3px solid var(--blue); background: var(--navy);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .box svg { width: 44px; height: 44px; }
+  .box path { fill: none; stroke: var(--paper); stroke-width: 7; stroke-linecap: round; stroke-linejoin: round;
+              stroke-dasharray: 60; }
+  .step .text { color: var(--paper); font-size: 56px; line-height: 1.1; }
+  .done {
+    position: absolute; left: 90px; display: inline-flex; align-items: center; gap: 18px;
+    padding: 18px 34px; border-radius: 999px; border: 3px solid var(--blue);
+    color: var(--blue); font-size: 40px; background: var(--navy);
+  }
+</style>
+<script src="runtime.js"></script>
+</head>
+<body>
+<div id="stage" class="grid">
+  <div class="label mono" id="label"></div>
+  <div class="goal" id="goal"><div class="tag mono">GOAL</div><div class="text fraunces" id="goalText"></div></div>
+  <div class="rail" id="rail"></div>
+  <div id="steps"></div>
+  <div class="done mono" id="done"></div>
+</div>
+<script>
+// Full-screen analogy cut: Goal -> checklist that ticks on Geo's words -> Done.
+// Content stays between y 220 and 1150 so captions (y 1240-1400) never collide.
+const CHECK = '<svg viewBox="0 0 44 44"><path d="M9 23 L18 32 L35 12"/></svg>';
+let rows = [];
+const setup = once(({ props }) => {
+  document.getElementById("label").innerHTML = labelHTML(props.label || "// HOW IT WORKS");
+  document.getElementById("goalText").textContent = props.goal || "";
+  const steps = props.steps || [];
+  const top = 600, bottom = 1000;
+  const gap = Math.min(140, (bottom - top) / Math.max(1, steps.length));
+  const holder = document.getElementById("steps");
+  rows = steps.map((text, i) => {
+    const el = document.createElement("div");
+    el.className = "step";
+    el.style.top = `${top + i * gap}px`;
+    el.innerHTML = `<div class="box">${CHECK}</div><div class="text fraunces"></div>`;
+    el.querySelector(".text").textContent = text;
+    holder.appendChild(el);
+    return el;
+  });
+  const doneTop = top + steps.length * gap + 10;
+  const done = document.getElementById("done");
+  done.style.top = `${doneTop}px`;
+  done.innerHTML = `${CHECK.replace("<svg", '<svg style="width:40px;height:40px"')} ${(props.done || "Done").toUpperCase()}`;
+  const rail = document.getElementById("rail");
+  rail.style.top = "470px";
+  rail.style.height = `${doneTop - 470}px`;
+});
+
+window.renderFrame = (s) => {
+  setup(s);
+  const t = s.t, r = s.reveals || {};
+  const stage = document.getElementById("stage");
+  stage.style.opacity = 1 - easeIn(progress(t, s.duration - 0.25, 0.25));
+  document.getElementById("label").style.opacity = easeOut(progress(t, 0, 0.3));
+
+  const goalAt = r.goal ?? 0.2;
+  const g = easeOutBack(progress(t, goalAt, 0.35));
+  const goal = document.getElementById("goal");
+  goal.style.opacity = easeOut(progress(t, goalAt, 0.25));
+  goal.style.transform = `translateY(${(1 - g) * 30}px) scale(${0.94 + 0.06 * g})`;
+
+  // The checklist and rail appear (dim) with the goal; each step ticks at its reveal.
+  const listIn = easeOut(progress(t, goalAt + 0.15, 0.35));
+  document.getElementById("rail").style.opacity = 0.9 * listIn;
+  rows.forEach((row, i) => {
+    const at = r[`step-${i + 1}`];
+    const p = at === undefined ? 0 : easeOut(progress(t, at, 0.3));
+    const pulse = at === undefined ? 0 : Math.sin(Math.PI * progress(t, at, 0.35)) * 0.06;
+    row.style.opacity = listIn * (0.32 + 0.68 * p);
+    row.style.transform = `translateX(${(1 - listIn) * -20}px) scale(${1 + pulse})`;
+    const box = row.querySelector(".box");
+    box.style.background = p > 0 ? `rgba(234, 88, 12, ${p})` : "var(--navy)";
+    box.style.borderColor = p > 0.5 ? "var(--orange)" : "var(--blue)";
+    row.querySelector("path").style.strokeDashoffset = 60 * (1 - p);
+  });
+
+  const doneAt = r.done;
+  const d = doneAt === undefined ? 0 : easeOutBack(progress(t, doneAt, 0.35));
+  const done = document.getElementById("done");
+  done.style.opacity = listIn * (doneAt === undefined ? 0.32 : 0.32 + 0.68 * Math.min(1, d));
+  done.style.transform = `scale(${1 + 0.08 * Math.sin(Math.PI * clamp(d))})`;
+  const lit = d > 0.4;
+  done.style.background = lit ? "var(--orange)" : "var(--navy)";
+  done.style.borderColor = lit ? "var(--orange)" : "var(--blue)";
+  done.style.color = lit ? "var(--paper)" : "var(--blue)";
+  done.querySelector("path").style.strokeDashoffset = 60 * (1 - clamp(d));
+};
+</script>
+</body>
+</html>

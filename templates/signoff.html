@@ -1,0 +1,56 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="base.css">
+<style>
+  .card {
+    position: absolute;
+    display: flex; flex-direction: column; justify-content: center; gap: 26px;
+    padding: 44px 52px; border-radius: 28px;
+    border: 2px solid rgba(96, 165, 250, 0.45);
+    box-shadow: 0 24px 60px rgba(15, 23, 42, 0.45);
+  }
+  .line { color: var(--paper); font-size: 60px; line-height: 1.12; }
+  .handle { color: var(--blue); font-size: 32px; }
+</style>
+<script src="runtime.js"></script>
+</head>
+<body>
+<div id="card" class="card grid"><div id="lines"></div><div class="handle mono" id="handle"></div></div>
+<script>
+// End beat: the catchphrase as Geo said it, line by line, plus the handle.
+// Captions are hidden while this shows (hide_captions in the plan), so the words appear once.
+let lines = [];
+const setup = once(({ props, box }) => {
+  const card = document.getElementById("card");
+  Object.assign(card.style, { left: `${box.x}px`, top: `${box.y}px`, width: `${box.w}px`, minHeight: `${box.h}px` });
+  const holder = document.getElementById("lines");
+  const parts = props.lines || [props.text || ""];
+  lines = parts.map((text) => {
+    const el = document.createElement("div");
+    el.className = "line fraunces";
+    el.innerHTML = highlightHTML(text, props.highlight);
+    holder.appendChild(el);
+    return el;
+  });
+  document.getElementById("handle").textContent = props.handle || "@geosimplifiesai";
+});
+window.renderFrame = (s) => {
+  setup(s);
+  const card = document.getElementById("card");
+  const p = easeOutBack(progress(s.t, 0, 0.35));
+  card.style.opacity = easeOut(progress(s.t, 0, 0.2));
+  card.style.transform = `translateY(${(1 - p) * 28}px) scale(${0.94 + 0.06 * p})`;
+  // Each line appears on its own beat if the plan gives reveal times ("line-2"), else together.
+  lines.forEach((el, i) => {
+    const at = (s.reveals || {})[`line-${i + 1}`] ?? 0;
+    const q = easeOut(progress(s.t, at, 0.3));
+    el.style.opacity = q;
+    el.style.transform = `translateY(${(1 - q) * 16}px)`;
+  });
+  document.getElementById("handle").style.opacity = easeOut(progress(s.t, 0.2, 0.3));
+};
+</script>
+</body>
+</html>

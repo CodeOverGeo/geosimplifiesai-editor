@@ -8,7 +8,6 @@ Times below are positions in the original take.
 ## Needs your call
 - **Length.** About 40 s, under the 45 s minimum. Cutting the two retakes removes about 18 s, and you talk at a quick pace. Options: keep it short, loosen pauses to 0.5 s (about 44.5 s), or record an extra line.
 - **Sign-off.** You said "Let's see what we **can** simplify next." Captions and the sign-off card use that. Is that the official wording?
-- **Sign-off card** repeats the caption text on screen. Keep both, or drop one?
 
 ## Cuts
 | Removed | Why |
@@ -21,9 +20,9 @@ Times below are positions in the original take.
 ## On screen
 - **0:01** "What's an AI agent?" opens the video, with a subtle hit.
 - **0:03** Card, upper third: `// AI AGENT` / An intern with a checklist (pop).
-- **Meeting example**, full-screen blueprint, about 6 s: goal "Book a client meeting" appears on "book", then each step ticks on the word you say it on: "checks", "emails", "confirms". Then Done.
+- **Meeting example**, full-screen blueprint, about 7 s: goal "Book a client meeting" appears on "book", then each step ticks on the word you say it on: "checks", "emails", "confirms". Then Done, held through "Like any good intern".
 - **Takeaway** "You are still the manager." gets a soft ding.
-- **Sign-off card** with `@geosimplifiesai`.
+- **Sign-off card** with the catchphrase as said and `@geosimplifiesai`; captions hide while it's up.
 - Captions: 33 chunks, 3 to 5 words, key words in orange.
 
 ## Fact check
