@@ -3,6 +3,13 @@
   "take_id": "IMG_6157",
   "title": "What's an AI agent?",
   "pause_target": 0.25,
+  "zoom": {
+    "amount": 1.12,
+    "center": [
+      0.5,
+      0.35
+    ]
+  },
   "keep": [
     {
       "in": 1.9,
