@@ -47,6 +47,14 @@ def decode_audio(config: Config, path: Path, stream: int = 0) -> tuple[np.ndarra
     return np.frombuffer(raw, dtype=np.float32).reshape(-1, channels), rate
 
 
+def write_wav(config: Config, samples: np.ndarray, rate: int, dst: Path, codec: str = "pcm_s24le") -> None:
+    """Write mono float samples as a WAV through ffmpeg."""
+    _run([
+        config.ffmpeg, "-v", "error", "-y", "-f", "f32le", "-ar", str(rate), "-ac", "1", "-i", "-",
+        "-acodec", codec, str(dst),
+    ], input=np.ascontiguousarray(samples, dtype=np.float32).tobytes())
+
+
 def extract_channel(
     config: Config, src: Path, dst: Path, channel: int, rate: int, codec: str = "pcm_s16le"
 ) -> None:

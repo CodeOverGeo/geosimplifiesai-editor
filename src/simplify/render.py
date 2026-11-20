@@ -18,7 +18,7 @@ import subprocess
 import time
 from pathlib import Path
 
-from simplify import captions, overlays
+from simplify import captions, mix, overlays
 from simplify.config import Config
 from simplify.media import MediaError
 from simplify.plan_check import DEFAULT_PAUSE, load_and_check
@@ -95,6 +95,7 @@ def cut_command(
 def finish_command(
     config: Config, cut: Path, quality: str, out: Path,
     subtitles: tuple[str, str] | None = None, overlays: list[tuple[Path, float]] | None = None,
+    audio: Path | None = None,
 ) -> list[str]:
     """Pass 2: overlays, then captions on top, then the delivery encode.
 
@@ -102,11 +103,16 @@ def finish_command(
     full-screen overlay's frames are opaque, so they replace the camera picture.
     `subtitles` is (ass_file, fonts_dir), both relative to Work/: ffmpeg runs there so
     the filter needs no escaping for spaces in the media folder's path.
+    `audio` is the finished mix to use instead of the cut's own audio.
     """
     overlays = overlays or []
     cmd = [config.ffmpeg, "-v", "error", "-y", "-i", str(cut)]
     for frames, _ in overlays:
         cmd += ["-framerate", str(FPS), "-i", str(frames / "%05d.png")]
+    audio_map = "0:a"
+    if audio is not None:
+        cmd += ["-i", str(audio)]
+        audio_map = f"{len(overlays) + 1}:a"
     graph, last = [], "0:v"
     for k, (_, start) in enumerate(overlays):
         graph.append(f"[{k + 1}:v]setpts=PTS-STARTPTS+{start:.4f}/TB[ov{k}]")
@@ -117,9 +123,25 @@ def finish_command(
         + (f",subtitles=filename={subtitles[0]}:fontsdir={subtitles[1]}" if subtitles else "")
         + ",format=yuv420p[vout]"
     )
-    cmd += ["-filter_complex", ";".join(graph), "-map", "[vout]", "-map", "0:a"]
+    cmd += ["-filter_complex", ";".join(graph), "-map", "[vout]", "-map", audio_map]
     cmd += ENCODE[quality] + COMMON_OUT + [str(out)]
     return cmd
+
+
+def prepare_voice(config: Config, work: Path) -> tuple[Path, int]:
+    """voice_48k.wav: channel 1 with clipped spans swapped for the safety track (audio_report.json)."""
+    from simplify import audio
+    from simplify.media import decode_audio, write_wav
+
+    report = json.loads((work / "audio_report.json").read_text()) if (work / "audio_report.json").is_file() else {}
+    ch1, rate = decode_audio(config, work / "ch1_48k.wav")
+    ch2 = None
+    if (work / "ch2_48k.wav").is_file():
+        ch2 = decode_audio(config, work / "ch2_48k.wav")[0][:, 0]
+    voice, swapped = audio.repair_voice(ch1[:, 0], ch2, rate, report.get("clipped", []), report.get("ch2_gain_db"))
+    out = work / "voice_48k.wav"
+    write_wav(config, voice, rate, out)
+    return out, swapped
 
 
 def write_captions(work: Path, plan: dict, pieces: list[dict], measure) -> tuple[str, str] | None:
@@ -191,11 +213,19 @@ def render(config: Config, take_id: str, proxy: bool) -> dict:
             raise MediaError(str(e)) from e
         overlay_inputs = [(f, j.cut_start) for f, j in zip(folders, jobs)]
 
+    voice, swapped = prepare_voice(config, work)
     cut = work / ("cut_proxy.mov" if proxy else "cut.mov")
-    _run(cut_command(config, source, work / "ch1_48k.wav", timemap["pieces"], SIZES[quality], quality, cut),
+    _run(cut_command(config, source, voice, timemap["pieces"], SIZES[quality], quality, cut),
          config.work, "cut")
-    _run(finish_command(config, cut, quality, out, subtitles, overlay_inputs), config.work, "finish")
-    return {"out": out, "timemap": timemap, "seconds": time.monotonic() - started, "size": SIZES[quality]}
+    mixes = mix.build_mixes(config, work, plan, timemap["pieces"], cut, timemap["duration"])
+    _run(finish_command(config, cut, quality, out, subtitles, overlay_inputs, mixes.files["nomusic"]),
+         config.work, "finish")
+    delivered = mix.measure(config, out)
+    return {
+        "out": out, "timemap": timemap, "seconds": time.monotonic() - started, "size": SIZES[quality],
+        "mix": mixes, "swapped": swapped,
+        "delivered": {"lufs": round(delivered["lufs"], 1), "true_peak": round(delivered["true_peak"], 1)},
+    }
 
 
 def _run(cmd: list[str], cwd: Path, stage: str, timeout: float = 1800) -> None:

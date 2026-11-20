@@ -100,6 +100,36 @@ def channel_gain_db(ch1: np.ndarray, ch2: np.ndarray, rate: int) -> float | None
     return round(float(10 * np.log10(ea / eb)), 2) if eb > 0 else None
 
 
+SWAP_FADE = 0.01  # s crossfade into and out of the safety track
+
+
+def repair_voice(
+    ch1: np.ndarray, ch2: np.ndarray | None, rate: int, clipped: list[dict], ch2_gain_db: float | None,
+) -> tuple[np.ndarray, int]:
+    """Channel 1 with each clipped span replaced by channel 2 raised to ch1's level.
+
+    Short crossfades at both edges hide the switch. Returns (voice, spans swapped).
+    """
+    voice = ch1.astype(np.float32).copy()
+    if ch2 is None or not clipped:
+        return voice, 0
+    gain = np.float32(10 ** ((ch2_gain_db or 0.0) / 20))
+    fade = max(1, int(SWAP_FADE * rate))
+    swapped = 0
+    for span in clipped:
+        a, b = int(span["start"] * rate), min(len(voice), int(span["end"] * rate))
+        if b <= a:
+            continue
+        mix = np.ones(b - a, dtype=np.float32)  # 1 = all ch2
+        n = min(fade, (b - a) // 2)
+        if n:
+            ramp = np.linspace(0, 1, n, dtype=np.float32)
+            mix[:n], mix[-n:] = ramp, ramp[::-1]
+        voice[a:b] = ch1[a:b] * (1 - mix) + ch2[a:b] * gain * mix
+        swapped += 1
+    return voice, swapped
+
+
 def analyze(samples: np.ndarray, rate: int) -> dict:
     """Build `audio_report.json` from decoded samples[n, channels]."""
     ch1 = samples[:, 0]

@@ -135,6 +135,15 @@ def main(argv: list[str] | None = None) -> int:
         print(f"rendered {result['out']}")
         print(f"  {tm['duration']:.1f} s cut from {len(tm['pieces'])} pieces, {w}x{h}, "
               f"took {result['seconds']:.1f} s")
+        for name, s in result["mix"].loudness.items():
+            bed = f", sfx/music {s['bed_under_voice_lu']} LU under voice" if "bed_under_voice_lu" in s else ""
+            print(f"  mix {name:<8} {s['lufs']} LUFS, true peak {s['true_peak']} dBTP{bed}")
+        d = result["delivered"]
+        print(f"  delivered {d['lufs']} LUFS, true peak {d['true_peak']} dBTP (after AAC)")
+        if result["swapped"]:
+            print(f"  swapped in the safety track for {result['swapped']} clipped span(s)")
+        for warning in result["mix"].warnings:
+            print(f"  warn   {warning}")
         return 0
 
     issue = STUBS[args.command]

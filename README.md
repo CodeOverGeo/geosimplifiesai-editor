@@ -35,7 +35,7 @@ Brand fonts (Fraunces, Inter, JetBrains Mono) can go in `Tools/Fonts` or be inst
 | `simplify ingest <file>` | done: writes `probe.json`, `audio_report.json`, `audio16k.wav`, `ch1_48k.wav`, `ch2_48k.wav` to `Work/<take-id>/` |
 | `simplify transcribe <take-id>` | done: writes `transcript.json` (segments with per-word times), `transcript.txt`, `silences.json`, `whisper_raw.json` |
 | `simplify plan-check <take-id or folder>` | done: validates `plan.json` against `schemas/plan.schema.json` and the rules below |
-| `simplify render <take-id> [--proxy]` | done through overlays: `timemap.json`, `cut[_proxy].mov`, then `render_proxy.mp4` (540x960) or `render.mp4` (1080x1920) with overlays and captions burned in. No `.srt` sidecar: an uploaded caption file would add the platform's captions on top of ours. Audio and color come in #8 and #9 |
+| `simplify render <take-id> [--proxy]` | done through audio: `timemap.json`, `cut[_proxy].mov`, `mix_nomusic.wav`, `mix_yt.wav`, `assets.json`, `audio_mix.json`, then `render_proxy.mp4` (540x960) or `render.mp4` (1080x1920) with overlays, captions and the no-music mix. No `.srt` sidecar: an uploaded caption file would add the platform's captions on top of ours. Color comes in #9 |
 | `simplify color-match <take-ids...>` | #9 |
 | `simplify style-test [--footage IMG] [--proxy]` | done: renders the locked look (`templates/style-test`) |
 | `simplify export <take-id>` | #10 |
@@ -114,6 +114,28 @@ Templates live in `templates/` (`card`, `blueprint-steps`, `signoff`; shared `ba
 Render runs in two passes: the cut (pieces joined, scaled) into `cut[_proxy].mov` with uncompressed audio, then overlays and captions on top of that and the delivery encode. One pass with ~20 seeked inputs plus overlay inputs stalled ffmpeg.
 
 `templates/style-test/` is the locked look: `simplify style-test --footage <avatar.png>` renders it. A change that alters that video is a brand change; check it with Geo.
+
+## Audio
+
+Render builds two mixes from the cut, both at about -14 LUFS integrated with true peak under -1 dBTP:
+
+- `mix_nomusic.wav`: voice + sound effects (TikTok; Geo adds a sound in the app). The rendered video uses this one.
+- `mix_yt.wav`: the same plus the plan's music bed from `Tools/Music`, ducked under speech with a sidechain compressor (YouTube).
+
+Steps:
+1. **Voice.** `voice_48k.wav` is channel 1 with every clipped span from `audio_report.json` replaced by the safety track, raised by `ch2_gain_db`, with 10 ms crossfades. Dropouts stay flagged, never hidden.
+2. **Cleanup.** High-pass at 80 Hz, light FFT noise reduction (8 dB, tracking the noise floor), gentle 3:1 compression.
+3. **Sound effects.** Each plan cue plays its file from `Tools/SFX` (named file, or the first matching `<sound>*`) at its cut time and `gain_db`. Missing files are skipped with a warning.
+4. **Loudness.** Measure, gain to -14 LUFS, limit at -2 dBFS, re-measure and correct until within 0.3 LU.
+5. **Checks.** The loudest moment of effects + music must sit at least 6 LU under the voice, and true peak under -1 dBTP; `audio_mix.json` has the numbers.
+
+`assets.json` lists every effect and music file used, its cue times, and the `source` and `license` recorded for it in `Tools/SFX/sources.json` or `Tools/Music/sources.json`:
+
+```json
+{ "pop-01.wav": { "source": "https://...", "license": "CC0" } }
+```
+
+A file with nothing recorded is a warning: only use sounds whose license allows commercial use.
 
 ## Tests
 
