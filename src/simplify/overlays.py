@@ -60,6 +60,8 @@ class Job:
 def jobs_for(plan: dict, pieces: list[dict]) -> list[Job]:
     jobs = []
     for i, o in enumerate(plan.get("overlays", [])):
+        if o["template"] == "clip":  # a video file, not an HTML template (render.clip_for)
+            continue
         start, end = to_cut(o["start"], pieces), to_cut(o["end"], pieces)
         frames = max(1, round((end - start) * FPS))
         reveals = {r["item"]: round(to_cut(r["at"], pieces) - start, 4) for r in o.get("reveals", [])}

@@ -45,7 +45,7 @@ Judgment lives in the plan; rendering is code. Keep that split.
 - Palette "Workshop Blueprint": Blueprint Cobalt `#2563EB` (light) / `#60A5FA` (dark), Safety Orange `#EA580C` (highlight), light bg `#F8FAFC`, dark bg `#0F172A`.
 - Type: **Fraunces** for captions and headings, **Inter** for body, **JetBrains Mono** for labels and tags.
 - Captions: lower-middle, chest level, 3 to 5 words per chunk, 1 to 2 lines max, Fraunces, key words in `#EA580C`. No lower-third name badge.
-- Animated visuals: Dark Blueprint theme (`#0F172A` with a subtle grid, `#60A5FA` and `#EA580C` nodes). Floating upper-third cards for quick points; one full-screen cut for the core analogy, usually 4 to 6 s but it can run longer to fit the narration.
+- Animated visuals: Dark Blueprint theme (`#0F172A` with a subtle grid, `#60A5FA` and `#EA580C` nodes). Floating upper-third cards for quick points; one full-screen cut for the core analogy, usually 4 to 6 s but it can run longer to fit the narration. The full-screen analogy is either the `blueprint-steps` template or a one-off HyperFrames clip in the same Dark Blueprint style (Geo, Nov 20, 2026); cards, checklist and sign-off stay as brand templates.
 - Checklist and step reveals are synced to the word Geo says them on, not evenly spaced. (Geo's feedback on the first style test: it ran too fast.)
 - Sign-off: "That was simple, let's see what we simplify next." Geo said "let's see what we **can** simplify next" in the first test; which wording is official is unconfirmed. Caption whatever he actually says.
 - Writing rules for any on-screen text: plain language, no em dashes, no hype words.
