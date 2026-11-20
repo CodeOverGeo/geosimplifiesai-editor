@@ -25,6 +25,9 @@ Times below are positions in the original take.
 - **Sign-off card** with the catchphrase as said and `@geosimplifiesai`; captions hide while it's up.
 - Captions: 33 chunks, 3 to 5 words, key words in orange.
 
+## Color
+- Slightly cooler (temperature -0.49, tint +0.24, from `color-match`): the wall and ceiling read warm. No exposure or contrast change.
+
 ## Fact check
 - **0:07 and 1:03** "A chatbot answers questions, an agent does things." Fine as a simplification, but many chatbots now take actions too. "A plain chatbot" would make it airtight.
 - **0:50** "It should report back to you before anything important goes out." Agents only do this when set up to ask first. "Should" covers it; keep that word.
