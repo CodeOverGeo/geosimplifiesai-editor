@@ -8,11 +8,6 @@ import sys
 from simplify import __version__
 from simplify.config import load_config
 
-# Subcommand -> GitHub issue that implements it.
-STUBS = {
-    "export": 10,
-}
-
 
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="simplify", description=__doc__)
@@ -105,6 +100,18 @@ def main(argv: list[str] | None = None) -> int:
         print(f"{len(errors)} error(s), {len(issues) - len(errors)} warning(s).")
         return 1 if errors else 0
 
+    if args.command == "export":
+        from simplify.export import export, summary_lines
+        from simplify.media import MediaError
+
+        try:
+            result = export(config, args.take_id)
+        except MediaError as e:
+            print(f"simplify export: {e}", file=sys.stderr)
+            return 1
+        print("\n".join(summary_lines(result, args.take_id)))
+        return 1 if result["fails"] else 0
+
     if args.command == "color-match":
         from simplify.color import color_match
         from simplify.media import MediaError
@@ -165,9 +172,7 @@ def main(argv: list[str] | None = None) -> int:
             print(f"  warn   {warning}")
         return 0
 
-    issue = STUBS[args.command]
-    print(f"simplify {args.command}: not implemented yet (issue #{issue})", file=sys.stderr)
-    return 2
+    raise AssertionError(f"unhandled command {args.command}")  # argparse only allows known ones
 
 
 if __name__ == "__main__":
