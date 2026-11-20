@@ -22,7 +22,11 @@ def clip(tmp_path):
         "[1]asplit[a][b];[a]volume=0.5[l];[b]volume=0.25[r];[l][r]join=inputs=2:channel_layout=stereo[aout]",
         "-map", "0:v", "-map", "[aout]", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac", str(flat),
     ], check=True)
-    subprocess.run([
+    rotate = subprocess.run([
         CONFIG.ffmpeg, "-v", "error", "-y", "-display_rotation:v:0", "-90", "-i", str(flat), "-c", "copy", str(out),
-    ], check=True)
+    ])
+    if rotate.returncode != 0:  # ffmpeg before 6.0: the older rotate tag gives the same display matrix
+        subprocess.run([
+            CONFIG.ffmpeg, "-v", "error", "-y", "-i", str(flat), "-c", "copy", "-metadata:s:v:0", "rotate=-90", str(out),
+        ], check=True)
     return out

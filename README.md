@@ -176,3 +176,5 @@ Geo still plays both files on the iPhone and uploads one as a private draft befo
 ```bash
 uv run pytest
 ```
+
+GitHub Actions runs the suite on every pull request and push to `main` (`.github/workflows/tests.yml`): Ubuntu 24.04 with its ffmpeg (which has libass), Python 3.12 via `uv`, the three OFL brand fonts from google/fonts, and Playwright Chromium, so caption and overlay tests run too. Tests that need a whisper model skip there. It runs on Linux rather than macOS because this is a private repo and macOS minutes cost about 10x.
