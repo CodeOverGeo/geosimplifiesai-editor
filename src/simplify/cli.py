@@ -10,7 +10,6 @@ from simplify.config import load_config
 
 # Subcommand -> GitHub issue that implements it.
 STUBS = {
-    "render": 5,
     "color-match": 9,
     "export": 10,
 }
@@ -100,6 +99,22 @@ def main(argv: list[str] | None = None) -> int:
                   f"{summary['overlays']} overlays, {summary['sfx']} sfx{length}")
         print(f"{len(errors)} error(s), {len(issues) - len(errors)} warning(s).")
         return 1 if errors else 0
+
+    if args.command == "render":
+        from simplify.media import MediaError
+        from simplify.render import render
+
+        try:
+            result = render(config, args.take_id, proxy=args.proxy)
+        except MediaError as e:
+            print(f"simplify render: {e}", file=sys.stderr)
+            return 1
+        tm = result["timemap"]
+        w, h = result["size"]
+        print(f"rendered {result['out']}")
+        print(f"  {tm['duration']:.1f} s cut from {len(tm['pieces'])} pieces, {w}x{h}, "
+              f"took {result['seconds']:.1f} s")
+        return 0
 
     issue = STUBS[args.command]
     print(f"simplify {args.command}: not implemented yet (issue #{issue})", file=sys.stderr)
