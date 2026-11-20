@@ -254,7 +254,7 @@ def load_and_check(work: Path, sfx_dir: Path | None = None, measure=None) -> tup
         return json.loads(f.read_text()) if f.is_file() else None
 
     transcript, silences, probe = opt("transcript.json"), opt("silences.json"), opt("probe.json")
-    return check_plan(
+    issues, summary = check_plan(
         plan,
         transcript=transcript,
         silences=silences["silences"] if silences else None,
@@ -262,3 +262,21 @@ def load_and_check(work: Path, sfx_dir: Path | None = None, measure=None) -> tup
         sfx_dir=sfx_dir,
         measure=measure,
     )
+    if summary:  # empty when the schema failed: props may not even be shaped right
+        issues += clip_file_issues(plan, work)
+    return issues, summary
+
+
+def clip_file_issues(plan: dict, work: Path) -> list[Issue]:
+    """Clip overlays point at files in the take's folder (usually clips/<name>.mp4)."""
+    out = []
+    for i, o in enumerate(plan.get("overlays", [])):
+        if o.get("template") != "clip":
+            continue
+        rel = (o.get("props") or {}).get("file", "")
+        path = (work / rel).resolve()
+        if work.resolve() not in path.parents:
+            out.append(Issue("error", f"overlays[{i}].props.file", f"{rel} must be inside the take's folder"))
+        elif not path.is_file():
+            out.append(Issue("error", f"overlays[{i}].props.file", f"{rel} not found in {work}"))
+    return out

@@ -65,7 +65,10 @@
       "items": {
         "type": "object", "additionalProperties": false, "required": ["template", "start", "end"],
         "properties": {
-          "template": { "enum": ["card", "blueprint-steps", "signoff"] },
+          "template": {
+            "enum": ["card", "blueprint-steps", "signoff", "clip"],
+            "description": "card, blueprint-steps and signoff are the brand HTML templates. clip plays a video file (for example a HyperFrames animation) full-screen."
+          },
           "start": { "$ref": "#/$defs/time" },
           "end": { "$ref": "#/$defs/time" },
           "fullscreen": {
@@ -91,9 +94,28 @@
             }
           }
         },
-        "if": { "properties": { "fullscreen": { "const": true } }, "required": ["fullscreen"] },
-        "then": {},
-        "else": { "required": ["box"] }
+        "allOf": [
+          {
+            "if": { "properties": { "fullscreen": { "const": true } }, "required": ["fullscreen"] },
+            "then": {},
+            "else": { "required": ["box"] }
+          },
+          {
+            "if": { "properties": { "template": { "const": "clip" } }, "required": ["template"] },
+            "then": {
+              "required": ["fullscreen", "props"],
+              "properties": {
+                "fullscreen": { "const": true },
+                "props": {
+                  "required": ["file"],
+                  "properties": {
+                    "file": { "type": "string", "minLength": 1, "description": "Video file, relative to Work/<take-id>/ (usually clips/<name>.mp4)." }
+                  }
+                }
+              }
+            }
+          }
+        ]
       }
     },
     "sfx": {

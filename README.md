@@ -75,7 +75,7 @@ Claude writes `Work/<take-id>/plan.json` and `plan.md`; render builds the cut fr
 
 1. **Keep.** Read `transcript.txt` and find restarts: Geo stops and says the whole sentence again. Keep the last complete attempt. Make `keep` spans that start about 0.12 s before the first word and end about 0.22 s after the last, so a join leaves about a 0.35 s pause (the default `pause_target`). The first span starts on the first word (no intro). Don't trim pauses inside a span; `pause_target` does that. Set `zoom` (usually `{"amount": 1.12, "center": [0.5, 0.35]}`, with `center` on the face) so every cut alternates between wide and punched in; render does the framing on the 4K source, so the tight pieces stay sharp.
 2. **Captions.** 3 to 5 words, at most 2 lines, from a word's start to a word's end. Use Geo's words; fix spelling only (its/it's, "an agent" misheard as "and agent"). Highlight one or two key words per chunk, as they're written in `text`.
-3. **Overlays.** `card` in the upper third for a quick point (`box` in output pixels, clear of the bottom 20% and right 10%). One `blueprint-steps` full-screen cut for the core analogy, with each `reveal` on the word Geo says it on (set `word` so plan-check can confirm). `signoff` for the end beat.
+3. **Overlays.** `card` in the upper third for a quick point (`box` in output pixels, clear of the bottom 20% and right 10%). One full-screen cut for the core analogy: `blueprint-steps` when it's a goal-and-steps idea, with each `reveal` on the word Geo says it on (set `word` so plan-check can confirm), or a HyperFrames `clip` for anything else. `signoff` for the end beat.
 4. **Sound.** `hit` on the hook, `pop` for cards, `whoosh` into and out of full-screen, `tick` per checklist step, `ding` on the takeaway. `gain_db` is the effect's loudest moment relative to the voice's average loudness: -12 to -18 sits clearly under the voice.
 5. **Color.** Run `simplify color-match <take-ids...>` for the session's takes and copy the suggestions into `color` (or use `--write`). If a take opens with a white card held to the camera, set `color.white_card` to its time and box and make sure that span is cut. Keep values gentle; the footage is already standard color.
 6. **Flags.** Read the transcript for claims about what AI can do and flag anything overstated (`fact-check`), plus dropouts and clipping from `audio_report.json`, caption spelling fixes (`wording`), and length. Never cut a problem silently.
@@ -126,6 +126,19 @@ Templates live in `templates/` (`card`, `blueprint-steps`, `signoff`; shared `ba
 - `card`: floating upper-third card, mono label plus a Fraunces line. Pops in, holds, fades.
 - `blueprint-steps`: full-screen Dark Blueprint cut. Goal, then a checklist that's visible but dim and ticks orange at each `step-N` reveal (the word Geo says it on), then Done. Content stays above y 1150 so captions fit underneath.
 - `signoff`: the catchphrase as Geo said it plus the handle. Set `hide_captions` on it so the words appear once.
+- `clip`: a video file played full-screen, for the per-video analogy when no template fits (made with HyperFrames). It fills the frame, holds its last frame if it's shorter than the overlay, and is cut at the overlay's end; its own audio is ignored.
+
+### Making a clip with HyperFrames
+
+1. Find the beat's length on the cut: the overlay's `start` and `end` in source time, with pauses trimmed (render's `timemap.json`, or `draft-plan`/`plan-check` output). Aim the clip at that length; a shorter clip holds its last frame.
+2. Compose it in HyperFrames at 1080x1920, 30 fps, in the Dark Blueprint style: `#0F172A` background with a subtle grid, `#60A5FA` and `#EA580C` nodes and accents, Fraunces for headings, JetBrains Mono for labels. Keep text above about y 1150 and out of the right 10%, because captions sit on top at chest level. Time any reveals to the words Geo says them on (offsets from the transcript).
+3. Save the MP4 as `Work/<take-id>/clips/<name>.mp4` (media stays out of git) and add the overlay:
+
+```json
+{ "template": "clip", "start": 39.81, "end": 49.67, "fullscreen": true, "props": { "file": "clips/analogy.mp4" } }
+```
+
+`plan-check` errors if the file is missing, outside the take's folder, or the overlay isn't full-screen.
 
 Render runs in two passes: the cut (pieces joined, scaled) into `cut[_proxy].mov` with uncompressed audio, then overlays and captions on top of that and the delivery encode. One pass with ~20 seeked inputs plus overlay inputs stalled ffmpeg.
 

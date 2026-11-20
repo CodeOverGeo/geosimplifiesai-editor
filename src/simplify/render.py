@@ -16,13 +16,14 @@ from __future__ import annotations
 import json
 import subprocess
 import time
+from dataclasses import dataclass
 from pathlib import Path
 
 from simplify import captions, color, mix, overlays
 from simplify.config import Config
 from simplify.media import MediaError
 from simplify.plan_check import DEFAULT_PAUSE, load_and_check
-from simplify.timeline import build_pieces
+from simplify.timeline import build_pieces, to_cut
 
 FPS = 30
 RATE = 48_000
@@ -117,30 +118,61 @@ def cut_command(
     return cmd
 
 
+@dataclass(frozen=True)
+class Clip:
+    """A video file played full-screen from `start` (cut time) for exactly `duration` s."""
+    path: Path
+    start: float
+    duration: float
+
+
+def clip_for(plan_overlay: dict, work: Path, pieces: list[dict]) -> Clip:
+    start = to_cut(plan_overlay["start"], pieces)
+    frames = max(1, round((to_cut(plan_overlay["end"], pieces) - start) * FPS))
+    path = work / plan_overlay["props"]["file"]
+    if not path.is_file():
+        raise MediaError(f"clip {plan_overlay['props']['file']} not found in {work}")
+    return Clip(path, round(start, 4), frames / FPS)
+
+
 def finish_command(
     config: Config, cut: Path, quality: str, out: Path,
-    subtitles: tuple[str, str] | None = None, overlays: list[tuple[Path, float]] | None = None,
+    subtitles: tuple[str, str] | None = None, overlays: list | None = None,
     audio: Path | None = None,
 ) -> list[str]:
     """Pass 2: overlays, then captions on top, then the delivery encode.
 
-    `overlays` is (frames_dir, cut_start) per overlay, composited in plan order; a
-    full-screen overlay's frames are opaque, so they replace the camera picture.
+    `overlays` is, in plan order, either (frames_dir, cut_start) for a rendered template
+    or a Clip. A full-screen template's frames are opaque, and a clip fills the frame,
+    so either replaces the camera picture while the audio carries on.
     `subtitles` is (ass_file, fonts_dir), both relative to Work/: ffmpeg runs there so
     the filter needs no escaping for spaces in the media folder's path.
     `audio` is the finished mix to use instead of the cut's own audio.
     """
     overlays = overlays or []
+    w, h = SIZES[quality]
     cmd = [config.ffmpeg, "-v", "error", "-y", "-i", str(cut)]
-    for frames, _ in overlays:
-        cmd += ["-framerate", str(FPS), "-i", str(frames / "%05d.png")]
+    for ov in overlays:
+        if isinstance(ov, Clip):
+            cmd += ["-i", str(ov.path)]
+        else:
+            cmd += ["-framerate", str(FPS), "-i", str(ov[0] / "%05d.png")]
     audio_map = "0:a"
     if audio is not None:
         cmd += ["-i", str(audio)]
         audio_map = f"{len(overlays) + 1}:a"
     graph, last = [], "0:v"
-    for k, (_, start) in enumerate(overlays):
-        graph.append(f"[{k + 1}:v]setpts=PTS-STARTPTS+{start:.4f}/TB[ov{k}]")
+    for k, ov in enumerate(overlays):
+        if isinstance(ov, Clip):
+            # Fill the frame, hold the last frame if the clip is short, cut it at the overlay's end.
+            graph.append(
+                f"[{k + 1}:v]fps={FPS},scale={w}:{h}:force_original_aspect_ratio=increase:flags=bicubic,"
+                f"crop={w}:{h},setsar=1,format=yuv420p,"
+                f"tpad=stop_mode=clone:stop_duration={ov.duration:.4f},trim=duration={ov.duration:.4f},"
+                f"setpts=PTS-STARTPTS+{ov.start:.4f}/TB[ov{k}]"
+            )
+        else:
+            graph.append(f"[{k + 1}:v]setpts=PTS-STARTPTS+{ov[1]:.4f}/TB[ov{k}]")
         graph.append(f"[{last}][ov{k}]overlay=eof_action=pass:format=auto[b{k}]")
         last = f"b{k}"
     graph.append(
@@ -225,7 +257,7 @@ def render(config: Config, take_id: str, proxy: bool) -> dict:
 
     started = time.monotonic()
     jobs = overlays.jobs_for(plan, timemap["pieces"])
-    overlay_inputs = []
+    rendered: dict[int, tuple[Path, float]] = {}
     if jobs:
         from simplify.doctor import SYSTEM_FONT_DIRS
 
@@ -236,7 +268,11 @@ def render(config: Config, take_id: str, proxy: bool) -> dict:
             )
         except FileNotFoundError as e:
             raise MediaError(str(e)) from e
-        overlay_inputs = [(f, j.cut_start) for f, j in zip(folders, jobs)]
+        rendered = {j.index: (f, j.cut_start) for f, j in zip(folders, jobs)}
+    overlay_inputs = [  # plan order, so later overlays sit on top of earlier ones
+        clip_for(o, work, timemap["pieces"]) if o["template"] == "clip" else rendered[i]
+        for i, o in enumerate(plan.get("overlays", []))
+    ]
 
     voice, swapped = prepare_voice(config, work)
     color_chain, color_report = color.prepare(config, work, plan, source)
