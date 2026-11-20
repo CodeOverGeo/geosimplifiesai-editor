@@ -57,6 +57,7 @@ Judgment lives in the plan; rendering is code. Keep that split.
 - Sound effects from `Tools/SFX` (whoosh for transitions, pop for cards, tick per checklist step, soft ding on the takeaway, subtle hit on the hook). Keep them quiet; voice always leads.
 - Music: export two versions. `*_nomusic.mp4` for TikTok (Geo adds a sound in the app) and `*_yt.mp4` with an optional low bed from `Tools/Music` (YouTube Audio Library), ducked under speech.
 - Only use sounds and music whose license allows commercial use. Record the source of every asset in `assets.json`.
+- AI-generated assets (sound effects, music) are fine to use; record whether each one is AI-generated alongside its source and license.
 
 ## Color
 
@@ -66,7 +67,7 @@ Judgment lives in the plan; rendering is code. Keep that split.
 
 ## Fact checking
 
-The channel's whole point is cutting through hype. Before export, read the transcript for claims about what AI can do. Flag anything overstated or wrong in `plan.md` for Geo; don't silently cut it.
+The channel explains AI without the hype: no overpromising or sensationalizing what AI can do (not "AI can be your CEO" or "AI can replace your lawyer or accountant"). It is not anti-AI: the channel leans into using AI and shows what is and isn't possible. Before export, read the transcript for claims about what AI can do. Flag anything overstated or wrong in `plan.md` for Geo; don't silently cut it.
 
 ## Conventions
 

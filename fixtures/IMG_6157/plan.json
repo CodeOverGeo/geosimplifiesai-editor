@@ -333,47 +333,47 @@
     {
       "at": 1.98,
       "sound": "hit",
-      "gain_db": -22
+      "gain_db": -12
     },
     {
       "at": 3.51,
       "sound": "pop",
-      "gain_db": -22
+      "gain_db": -14
     },
     {
       "at": 39.81,
       "sound": "whoosh",
-      "gain_db": -20
+      "gain_db": -12
     },
     {
       "at": 42.53,
       "sound": "tick",
-      "gain_db": -24
+      "gain_db": -16
     },
     {
       "at": 44.57,
       "sound": "tick",
-      "gain_db": -24
+      "gain_db": -16
     },
     {
       "at": 46.35,
       "sound": "tick",
-      "gain_db": -24
+      "gain_db": -16
     },
     {
       "at": 49.67,
       "sound": "whoosh",
-      "gain_db": -22
+      "gain_db": -12
     },
     {
       "at": 66.58,
       "sound": "ding",
-      "gain_db": -22
+      "gain_db": -12
     },
     {
       "at": 68.92,
       "sound": "pop",
-      "gain_db": -24
+      "gain_db": -14
     }
   ],
   "music": {
