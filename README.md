@@ -35,7 +35,7 @@ Brand fonts (Fraunces, Inter, JetBrains Mono) can go in `Tools/Fonts` or be inst
 | `simplify ingest <file>` | done: writes `probe.json`, `audio_report.json`, `audio16k.wav`, `ch1_48k.wav`, `ch2_48k.wav` to `Work/<take-id>/` |
 | `simplify transcribe <take-id>` | done: writes `transcript.json` (segments with per-word times), `transcript.txt`, `silences.json`, `whisper_raw.json` |
 | `simplify plan-check <take-id or folder>` | done: validates `plan.json` against `schemas/plan.schema.json` and the rules below |
-| `simplify render <take-id> [--proxy]` | rough cut done: `timemap.json` plus `render_proxy.mp4` (540x960) or `render.mp4` (1080x1920). Captions, overlays, audio and color come in #6 to #9 |
+| `simplify render <take-id> [--proxy]` | rough cut done: `timemap.json` plus `render_proxy.mp4` (540x960) or `render.mp4` (1080x1920). Captions burned in from `captions.ass`. No `.srt` sidecar: an uploaded caption file would add the platform's captions on top of ours. Overlays, audio and color come in #7 to #9 |
 | `simplify color-match <take-ids...>` | #9 |
 | `simplify export <take-id>` | #10 |
 
@@ -64,7 +64,7 @@ Claude writes `Work/<take-id>/plan.json` and `plan.md`; render builds the cut fr
 5. **Flags.** Read the transcript for claims about what AI can do and flag anything overstated (`fact-check`), plus dropouts and clipping from `audio_report.json`, caption spelling fixes (`wording`), and length. Never cut a problem silently.
 6. Run `simplify plan-check <take-id>` until it shows 0 errors. Warnings are for Geo.
 
-**plan-check rules.** Errors: schema; keep spans in order and inside the take; the cut opens within 0.25 s of the first word; captions 3 to 5 words, 2 lines at most (estimated at 22 characters a line until #6 measures real widths), in kept material and not overlapping; highlights present in the text; overlays in kept material and inside the safe zone; reveals inside their overlay and in order; sfx in kept material. Warnings: a keep edge cutting into a word, a caption edge off a word edge, a reveal not on its `word`, a cue inside the part of a pause render removes, missing SFX files, cut length outside 45 to 75 s.
+**plan-check rules.** Errors: schema; keep spans in order and inside the take; the cut opens within 0.25 s of the first word; captions 3 to 5 words, 2 lines at most (measured with the caption font, so it matches the render; estimated from character counts only if Fraunces is missing), in kept material and not overlapping; highlights present in the text; overlays in kept material and inside the safe zone; reveals inside their overlay and in order; sfx in kept material. Warnings: a keep edge cutting into a word, a caption edge off a word edge, a reveal not on its `word`, a cue inside the part of a pause render removes, missing SFX files, cut length outside 45 to 75 s.
 
 ### `plan.md`
 
@@ -91,6 +91,16 @@ Times below are positions in the original take.
 ## Caption fixes
 - Spelling changes from the transcript.
 ```
+
+## Captions
+
+Fraunces ships as a variable font whose default is Black weight with the "wonky" glyphs on, and libass would render exactly that. So render builds a fixed caption face from it (SemiBold, display optical size, wonky off) into `Work/.fonts/FrauncesCaption.ttf`, and both line breaking and the burn-in use that file.
+
+- Size is set as a 76 px em at 1080 wide. libass sizes fonts by their Windows line height, so the ASS `Fontsize` is derived from the font's metrics.
+- One line if it fits in 852 px (x 90 to 942, clear of the right-edge 10%); otherwise the most balanced two-line split. Breaks are written into the ASS, so libass never re-wraps.
+- Bottom line's baseline at y 1400: chest level, above the bottom 20%.
+- White text, navy outline and soft shadow; highlighted words in `#EA580C`.
+- A caption shows from its first word to its last plus 0.12 s; gaps under 0.35 s between captions are closed so they don't flicker.
 
 ## Tests
 

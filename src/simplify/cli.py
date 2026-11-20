@@ -84,11 +84,12 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "plan-check":
         from pathlib import Path
 
+        from simplify.captions import measurer_for
         from simplify.plan_check import load_and_check
 
         given = Path(args.take_id).expanduser()
         work = given if given.is_dir() else config.work / args.take_id
-        issues, summary = load_and_check(work, sfx_dir=config.sfx)
+        issues, summary = load_and_check(work, sfx_dir=config.sfx, measure=measurer_for(config))
         errors = [i for i in issues if i.level == "error"]
         print(f"plan-check {work / 'plan.json'}")
         for i in issues:

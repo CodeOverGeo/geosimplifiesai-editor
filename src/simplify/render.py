@@ -16,6 +16,7 @@ import subprocess
 import time
 from pathlib import Path
 
+from simplify import captions
 from simplify.config import Config
 from simplify.media import MediaError
 from simplify.plan_check import DEFAULT_PAUSE, load_and_check
@@ -51,8 +52,10 @@ def write_timemap(work: Path, plan: dict, silences: list[dict]) -> dict:
 
 def ffmpeg_command(
     config: Config, source: Path, audio: Path, pieces: list[dict], size: tuple[int, int],
-    quality: str, out: Path,
+    quality: str, out: Path, subtitles: tuple[str, str] | None = None,
 ) -> list[str]:
+    """`subtitles` is (ass_file, fonts_dir), both relative to Work/: ffmpeg runs there so
+    the filter needs no escaping for spaces in the media folder's path."""
     w, h = size
     cmd = [config.ffmpeg, "-v", "error", "-y"]
     for p in pieces:
@@ -72,11 +75,27 @@ def ffmpeg_command(
     graph.append("".join(f"[v{i}][a{i}]" for i in range(n)) + f"concat=n={n}:v=1:a=1[vc][ac]")
     graph.append(
         f"[vc]scale={w}:{h}:force_original_aspect_ratio=increase:flags=bicubic,"
-        f"crop={w}:{h},setsar=1,format=yuv420p[vout]"
+        f"crop={w}:{h},setsar=1"
+        + (f",subtitles=filename={subtitles[0]}:fontsdir={subtitles[1]}" if subtitles else "")
+        + ",format=yuv420p[vout]"
     )
     cmd += ["-filter_complex", ";".join(graph), "-map", "[vout]", "-map", "[ac]"]
     cmd += ENCODE[quality] + COMMON_OUT + [str(out)]
     return cmd
+
+
+def write_captions(work: Path, plan: dict, pieces: list[dict], measure) -> tuple[str, str] | None:
+    """Write captions.ass; return the subtitles filter inputs, or None.
+
+    Captions are burned in only. No .srt sidecar: uploading one would put the
+    platform's own captions on top of ours.
+    """
+    for stale in ("captions.ass", "captions.srt"):
+        (work / stale).unlink(missing_ok=True)
+    if not plan["captions"]:
+        return None
+    (work / "captions.ass").write_text(captions.build_ass(plan["captions"], pieces, measure))
+    return f"{work.name}/captions.ass", captions.FONT_CACHE
 
 
 def source_for(config: Config, probe: dict, take_id: str) -> Path:
@@ -93,7 +112,8 @@ def render(config: Config, take_id: str, proxy: bool) -> dict:
     if missing:
         raise MediaError(f"{', '.join(missing)} missing in {work}; run ingest, transcribe and write the plan first")
 
-    issues, _ = load_and_check(work)
+    measure = captions.measurer_for(config)
+    issues, _ = load_and_check(work, measure=measure)
     errors = [i for i in issues if i.level == "error"]
     if errors:
         lines = "\n".join(i.line() for i in errors)
@@ -105,13 +125,18 @@ def render(config: Config, take_id: str, proxy: bool) -> dict:
     source = source_for(config, probe, take_id)
 
     timemap = write_timemap(work, plan, silences)
+    if plan["captions"] and measure is None:
+        raise MediaError("Fraunces not found, so captions can't be rendered; run `simplify doctor`")
+    subtitles = write_captions(work, plan, timemap["pieces"], measure)
     quality = "proxy" if proxy else "full"
     out = work / ("render_proxy.mp4" if proxy else "render.mp4")
-    cmd = ffmpeg_command(config, source, work / "ch1_48k.wav", timemap["pieces"], SIZES[quality], quality, out)
+    cmd = ffmpeg_command(
+        config, source, work / "ch1_48k.wav", timemap["pieces"], SIZES[quality], quality, out, subtitles,
+    )
 
     started = time.monotonic()
     try:
-        subprocess.run(cmd, capture_output=True, text=True, check=True)
+        subprocess.run(cmd, capture_output=True, text=True, check=True, cwd=config.work)
     except subprocess.CalledProcessError as e:
         tail = " / ".join(e.stderr.strip().splitlines()[-3:])
         raise MediaError(f"ffmpeg render failed: {tail}") from e
