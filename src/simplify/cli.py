@@ -10,7 +10,6 @@ from simplify.config import load_config
 
 # Subcommand -> GitHub issue that implements it.
 STUBS = {
-    "color-match": 9,
     "export": 10,
 }
 
@@ -35,6 +34,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     s = sub.add_parser("color-match", help="suggest color settings so takes from one session match")
     s.add_argument("take_ids", nargs="+")
+    s.add_argument("--write", action="store_true", help="write the suggestions into each take's plan.json")
 
     s = sub.add_parser("export", help="full-res finals and QA report into Exports/")
     s.add_argument("take_id")
@@ -104,6 +104,25 @@ def main(argv: list[str] | None = None) -> int:
                   f"{summary['overlays']} overlays, {summary['sfx']} sfx{length}")
         print(f"{len(errors)} error(s), {len(issues) - len(errors)} warning(s).")
         return 1 if errors else 0
+
+    if args.command == "color-match":
+        from simplify.color import color_match
+        from simplify.media import MediaError
+
+        try:
+            result = color_match(config, args.take_ids, write=args.write)
+        except MediaError as e:
+            print(f"simplify color-match: {e}", file=sys.stderr)
+            return 1
+        ref = result["reference"]
+        print(f"reference: median luma {ref['luma_median']:.3f}, contrast {ref['contrast_std']:.3f}, "
+              f"saturation {ref['saturation_mean']:.3f}")
+        for tid, r in result["takes"].items():
+            m, s = r["measured"], r["suggested"]
+            cast = ", ".join(f"{c} {v:.3f}" for c, v in zip("rgb", m["neutral_rgb"]))
+            print(f"  {tid}: neutral areas {cast} -> " + ", ".join(f"{k} {v}" for k, v in s.items()))
+        print("written to plan.json" if args.write else "suggestions only; add --write to put them in the plans")
+        return 0
 
     if args.command == "style-test":
         from pathlib import Path

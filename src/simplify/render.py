@@ -18,7 +18,7 @@ import subprocess
 import time
 from pathlib import Path
 
-from simplify import captions, mix, overlays
+from simplify import captions, color, mix, overlays
 from simplify.config import Config
 from simplify.media import MediaError
 from simplify.plan_check import DEFAULT_PAUSE, load_and_check
@@ -62,10 +62,12 @@ CUT_ENCODE = {
 
 def cut_command(
     config: Config, source: Path, audio: Path, pieces: list[dict], size: tuple[int, int],
-    quality: str, out: Path,
+    quality: str, out: Path, color: list[str] | None = None,
 ) -> list[str]:
-    """Pass 1: join the pieces and scale/crop. Overlays are NOT added here: with ~20 seeked
-    source inputs in one graph, an overlay input reaching its end stalls ffmpeg."""
+    """Pass 1: join the pieces, scale/crop, apply color (filters from color.prepare).
+    Overlays are NOT added here: with ~20 seeked source inputs in one graph, an overlay
+    input reaching its end stalls ffmpeg. Color goes here so overlays and captions,
+    added in pass 2, keep their exact brand colors."""
     w, h = size
     cmd = [config.ffmpeg, "-v", "error", "-y"]
     for p in pieces:
@@ -85,10 +87,11 @@ def cut_command(
     graph.append("".join(f"[v{i}][a{i}]" for i in range(n)) + f"concat=n={n}:v=1:a=1[vc][ac]")
     graph.append(
         f"[vc]scale={w}:{h}:force_original_aspect_ratio=increase:flags=bicubic,"
-        f"crop={w}:{h},setsar=1,format=yuv420p[vout]"
+        f"crop={w}:{h},setsar=1," + "".join(f"{f}," for f in (color or [])) + "format=yuv420p[vout]"
     )
     cmd += ["-filter_complex", ";".join(graph), "-map", "[vout]", "-map", "[ac]"]
-    cmd += CUT_ENCODE[quality] + ["-pix_fmt", "yuv420p", "-r", str(FPS), "-c:a", "pcm_s24le", str(out)]
+    cmd += CUT_ENCODE[quality] + ["-pix_fmt", "yuv420p", "-r", str(FPS), "-c:a", "pcm_s24le"]
+    cmd += ["-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv", str(out)]
     return cmd
 
 
@@ -214,8 +217,9 @@ def render(config: Config, take_id: str, proxy: bool) -> dict:
         overlay_inputs = [(f, j.cut_start) for f, j in zip(folders, jobs)]
 
     voice, swapped = prepare_voice(config, work)
+    color_chain, color_report = color.prepare(config, work, plan, source)
     cut = work / ("cut_proxy.mov" if proxy else "cut.mov")
-    _run(cut_command(config, source, voice, timemap["pieces"], SIZES[quality], quality, cut),
+    _run(cut_command(config, source, voice, timemap["pieces"], SIZES[quality], quality, cut, color_chain),
          config.work, "cut")
     mixes = mix.build_mixes(config, work, plan, timemap["pieces"], cut, timemap["duration"])
     _run(finish_command(config, cut, quality, out, subtitles, overlay_inputs, mixes.files["nomusic"]),
@@ -223,7 +227,7 @@ def render(config: Config, take_id: str, proxy: bool) -> dict:
     delivered = mix.measure(config, out)
     return {
         "out": out, "timemap": timemap, "seconds": time.monotonic() - started, "size": SIZES[quality],
-        "mix": mixes, "swapped": swapped,
+        "mix": mixes, "swapped": swapped, "color": color_report,
         "delivered": {"lufs": round(delivered["lufs"], 1), "true_peak": round(delivered["true_peak"], 1)},
     }
 

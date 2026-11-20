@@ -385,8 +385,8 @@
     "exposure": 0,
     "contrast": 1,
     "saturation": 1,
-    "temperature": 0,
-    "tint": 0,
+    "temperature": -0.49,
+    "tint": 0.24,
     "white_card": null,
     "lut": null
   },

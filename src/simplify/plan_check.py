@@ -215,6 +215,18 @@ def check_plan(
                     W(where, f"{t} is in a pause render shortens ({a:.2f}-{b:.2f} is removed); "
                              f"it will land at the join")
 
+    # Color
+    color = plan.get("color") or {}
+    card = color.get("white_card")
+    if card:
+        if in_kept(card["at"], keeps):
+            E("color.white_card.at", f"{card['at']} is in kept material; the white card must be cut")
+        b = card["box"]
+        if b["x"] + b["w"] > FRAME_W or b["y"] + b["h"] > FRAME_H:
+            E("color.white_card.box", "is outside the 1080x1920 frame")
+    if color.get("lut") and sfx_dir is not None and not (sfx_dir.parent / color["lut"]).is_file():
+        W("color.lut", f"{color['lut']} not found in Tools/")
+
     # Length
     summary = {"keeps": len(keeps), "captions": len(plan["captions"]),
                "overlays": len(plan.get("overlays", [])), "sfx": len(plan.get("sfx", []))}

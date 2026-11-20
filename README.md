@@ -35,8 +35,8 @@ Brand fonts (Fraunces, Inter, JetBrains Mono) can go in `Tools/Fonts` or be inst
 | `simplify ingest <file>` | done: writes `probe.json`, `audio_report.json`, `audio16k.wav`, `ch1_48k.wav`, `ch2_48k.wav` to `Work/<take-id>/` |
 | `simplify transcribe <take-id>` | done: writes `transcript.json` (segments with per-word times), `transcript.txt`, `silences.json`, `whisper_raw.json` |
 | `simplify plan-check <take-id or folder>` | done: validates `plan.json` against `schemas/plan.schema.json` and the rules below |
-| `simplify render <take-id> [--proxy]` | done through audio: `timemap.json`, `cut[_proxy].mov`, `mix_nomusic.wav`, `mix_yt.wav`, `assets.json`, `audio_mix.json`, then `render_proxy.mp4` (540x960) or `render.mp4` (1080x1920) with overlays, captions and the no-music mix. No `.srt` sidecar: an uploaded caption file would add the platform's captions on top of ours. Color comes in #9 |
-| `simplify color-match <take-ids...>` | #9 |
+| `simplify render <take-id> [--proxy]` | done through audio: `timemap.json`, `cut[_proxy].mov`, `mix_nomusic.wav`, `mix_yt.wav`, `assets.json`, `audio_mix.json`, then `render_proxy.mp4` (540x960) or `render.mp4` (1080x1920) with overlays, captions and the no-music mix. No `.srt` sidecar: an uploaded caption file would add the platform's captions on top of ours. Color from the plan is applied in the cut pass (`color.cube`, `color.json`) |
+| `simplify color-match <take-ids...> [--write]` | done: suggests `color` settings so a batch matches (`Work/color_match.json`); `--write` puts them in each plan |
 | `simplify style-test [--footage IMG] [--proxy]` | done: renders the locked look (`templates/style-test`) |
 | `simplify export <take-id>` | #10 |
 
@@ -62,8 +62,9 @@ Claude writes `Work/<take-id>/plan.json` and `plan.md`; render builds the cut fr
 2. **Captions.** 3 to 5 words, at most 2 lines, from a word's start to a word's end. Use Geo's words; fix spelling only (its/it's, "an agent" misheard as "and agent"). Highlight one or two key words per chunk, as they're written in `text`.
 3. **Overlays.** `card` in the upper third for a quick point (`box` in output pixels, clear of the bottom 20% and right 10%). One `blueprint-steps` full-screen cut for the core analogy, with each `reveal` on the word Geo says it on (set `word` so plan-check can confirm). `signoff` for the end beat.
 4. **Sound.** `hit` on the hook, `pop` for cards, `whoosh` into and out of full-screen, `tick` per checklist step, `ding` on the takeaway. Quiet: -20 to -24 dB.
-5. **Flags.** Read the transcript for claims about what AI can do and flag anything overstated (`fact-check`), plus dropouts and clipping from `audio_report.json`, caption spelling fixes (`wording`), and length. Never cut a problem silently.
-6. Run `simplify plan-check <take-id>` until it shows 0 errors. Warnings are for Geo.
+5. **Color.** Run `simplify color-match <take-ids...>` for the session's takes and copy the suggestions into `color` (or use `--write`). If a take opens with a white card held to the camera, set `color.white_card` to its time and box and make sure that span is cut. Keep values gentle; the footage is already standard color.
+6. **Flags.** Read the transcript for claims about what AI can do and flag anything overstated (`fact-check`), plus dropouts and clipping from `audio_report.json`, caption spelling fixes (`wording`), and length. Never cut a problem silently.
+7. Run `simplify plan-check <take-id>` until it shows 0 errors. Warnings are for Geo.
 
 **plan-check rules.** Errors: schema; keep spans in order and inside the take; the cut opens within 0.25 s of the first word; captions 3 to 5 words, 2 lines at most (measured with the caption font, so it matches the render; estimated from character counts only if Fraunces is missing), in kept material and not overlapping; highlights present in the text; overlays in kept material and inside the safe zone; reveals inside their overlay and in order; sfx in kept material. Warnings: a keep edge cutting into a word, a caption edge off a word edge, a reveal not on its `word`, a cue inside the part of a pause render removes, missing SFX files, cut length outside 45 to 75 s.
 
@@ -136,6 +137,16 @@ Steps:
 ```
 
 A file with nothing recorded is a warning: only use sounds whose license allows commercial use.
+
+## Color
+
+The plan's `color` block (exposure in stops, contrast, saturation, temperature, tint) becomes one 33-point 3D LUT, `Work/<take-id>/color.cube`, applied in the cut pass after scaling. Overlays and captions go on in the finish pass, so brand colors are never shifted. All-default settings write no LUT and change nothing.
+
+- The math runs on BT.709 RGB: linearize (gamma 2.4), white-card and temperature/tint gains (scaled so grey keeps its brightness), exposure, back to gamma, contrast around mid-grey, saturation around BT.709 luma.
+- Conversions into and out of RGB name the BT.709 matrix explicitly. An identity LUT round trip on the fixture changes 0.011 code values on average.
+- `white_card`: render samples the box at that time, framed like the render, and neutralizes it. The span must be cut; plan-check enforces it.
+- `lut`: an optional brand LUT in `Tools/`, applied after the plan's LUT. Off unless set.
+- `simplify color-match` samples 9 frames across each take's kept material. For each take it suggests settings that correct half of the colour cast in near-grey areas (walls aren't always white) and match the batch median for exposure, contrast and saturation. Values are clamped to gentle ranges.
 
 ## Tests
 
