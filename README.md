@@ -39,7 +39,8 @@ Brand fonts (Fraunces, Inter, JetBrains Mono) can go in `Tools/Fonts` or be inst
 | `simplify render <take-id> [--proxy]` | done through audio: `timemap.json`, `cut[_proxy].mov`, `mix_nomusic.wav`, `mix_yt.wav`, `assets.json`, `audio_mix.json`, then `render_proxy.mp4` (540x960) or `render.mp4` (1080x1920) with overlays, captions and the no-music mix. No `.srt` sidecar: an uploaded caption file would add the platform's captions on top of ours. Color from the plan is applied in the cut pass (`color.cube`, `color.json`) |
 | `simplify color-match <take-ids...> [--write]` | done: suggests `color` settings so a batch matches (`Work/color_match.json`); `--write` puts them in each plan |
 | `simplify style-test [--footage IMG] [--proxy]` | done: renders the locked look (`templates/style-test`) |
-| `simplify export <take-id>` | done: full-res render, then `Exports/<take-id>_nomusic.mp4` (TikTok), `_yt.mp4` (YouTube, same picture with the music mix), `_qa.md`, `_contact.jpg`, `_assets.json`. Exits non-zero if any QA check fails |
+| `simplify prep [files...] [--force] [--redraft] [--no-draft] [--no-color]` | done: for every take (default: all videos in `Raw/`) ingest, transcribe and draft a plan, skipping what's done, then color-match the session; one summary table |
+| `simplify export <take-ids...>` / `--all` | done: full-res render, then `Exports/<take-id>_nomusic.mp4` (TikTok), `_yt.mp4` (YouTube, same picture with the music mix), `_qa.md`, `_contact.jpg`, `_assets.json`. Several takes or `--all` end with one QA table. Exits non-zero if any QA check fails |
 
 ## Word timing
 
@@ -50,6 +51,17 @@ Brand fonts (Fraunces, Inter, JetBrains Mono) can go in `Tools/Fonts` or be inst
 - A word ends at the next word's start, or where a pause begins if that's sooner.
 
 On the fixture, all 21 line starts land within 80 ms of the audio onset. Mid-line words rely on DTW alone; spot-check them by ear.
+
+## A recording session
+
+```bash
+uv run simplify prep            # every take in Raw/: ingest, transcribe, draft plan, color-match
+# Claude finishes each Work/<take-id>/plan.json and plan.md; Geo reviews the proxies
+uv run simplify render <take-id> --proxy
+uv run simplify export --all    # every take with a plan, one QA table at the end
+```
+
+`prep` can be re-run after adding takes: finished steps are skipped. `--force` redoes ingest and transcription; plans are only replaced with `--redraft`, since a plan may already be reviewed. Color-match runs across all the session's takes; suggestions go into plans drafted in that run and into `Work/color_match.json`, never over an existing plan. A take that fails is reported in the table and the rest carry on.
 
 ## Writing the edit plan
 
