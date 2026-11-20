@@ -1,0 +1,56 @@
+name: tests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pytest:
+    # Ubuntu runners are the cheap option for a private repo (macOS costs ~10x).
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      # Tests read fonts from the default media root, as on Geo's Mac.
+      SIMPLIFY_ROOT: ${{ github.workspace }}/../media
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: ffmpeg (Ubuntu's build has libass for captions)
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends ffmpeg
+          ffmpeg -hide_banner -version | head -1
+          ffmpeg -hide_banner -filters | grep -q " subtitles " || { echo "ffmpeg lacks libass"; exit 1; }
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+
+      - name: Python deps
+        run: uv sync --locked
+
+      - name: Brand fonts (OFL, from google/fonts)
+        run: |
+          d="$SIMPLIFY_ROOT/Tools/Fonts"; mkdir -p "$d"; cd "$d"
+          b=https://github.com/google/fonts/raw/main/ofl
+          curl -fsSL -o 'Fraunces[SOFT,WONK,opsz,wght].ttf' "$b/fraunces/Fraunces%5BSOFT%2CWONK%2Copsz%2Cwght%5D.ttf"
+          curl -fsSL -o 'Inter[opsz,wght].ttf' "$b/inter/Inter%5Bopsz%2Cwght%5D.ttf"
+          curl -fsSL -o 'JetBrainsMono[wght].ttf' "$b/jetbrainsmono/JetBrainsMono%5Bwght%5D.ttf"
+          ls -la
+
+      - name: Cache Playwright Chromium
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('uv.lock') }}
+
+      - name: Playwright Chromium
+        run: uv run playwright install --with-deps chromium
+
+      - name: pytest
+        run: uv run pytest -q -rs
