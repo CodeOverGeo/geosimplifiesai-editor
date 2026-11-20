@@ -130,7 +130,7 @@ def check_sfx(config: Config) -> Result:
         return Result("sfx", Status.OK, f"{len(files)} sounds in Tools/SFX")
     return Result(
         "sfx", Status.FAIL, "Tools/SFX has no sounds",
-        "add commercially licensed whoosh, pop, tick, ding and hit sounds and note their sources",
+        "add commercially licensed whoosh, pop, tick, ding and hit sounds, and record each one's source and license in Tools/SFX/sources.json",
     )
 
 
