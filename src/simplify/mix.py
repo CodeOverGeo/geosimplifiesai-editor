@@ -50,7 +50,9 @@ class Cue:
     file: Path
     sound: str
     at: float  # cut time
-    gain_db: float
+    gain_db: float  # the effect's loudest moment relative to the voice's integrated loudness (LU)
+    lead: float = 0.0  # s the sound starts before `at` so its peak lands on the cue (whooshes)
+    volume_db: float | None = None  # the actual gain to apply to the file, set by level_cues()
 
 
 @dataclass
@@ -83,9 +85,41 @@ def resolve_sfx(plan: dict, pieces: list[dict], sfx_dir: Path) -> tuple[list[Cue
             name = s.get("file") or f"{s['sound']}*"
             missing[name] = missing.get(name, 0) + 1
             continue
-        cues.append(Cue(found, s["sound"], to_cut(s["at"], pieces), s.get("gain_db", -20.0)))
+        lead = peak_offset(found) if s["sound"] in PEAK_ALIGNED else 0.0
+        cues.append(Cue(found, s["sound"], to_cut(s["at"], pieces), s.get("gain_db", -16.0), lead))
     warnings = [f"no {n} in Tools/SFX; skipped {c} cue{'s' if c > 1 else ''}" for n, c in missing.items()]
     return cues, warnings
+
+
+# Sounds whose loudest moment should land on the cue (a whoosh swells into the cut);
+# every other sound starts on the cue, with any leading silence trimmed off.
+PEAK_ALIGNED = {"whoosh"}
+ONSET_DB = -50.0
+
+
+def peak_offset(path: Path) -> float:
+    """Seconds from the first audible sample to the loudest 10 ms, for peak-aligned cues."""
+    import numpy as np
+
+    from simplify.audio import window_rms_db
+    from simplify.media import decode_audio
+
+    try:
+        x, rate = decode_audio(_config_for_decode(), path)
+    except MediaError:
+        return 0.0
+    mono = np.abs(x).max(axis=1)
+    audible = np.flatnonzero(mono > 10 ** (ONSET_DB / 20))
+    if not len(audible):
+        return 0.0
+    rms = window_rms_db(mono[audible[0]:], rate, 0.01)
+    return round(float(np.argmax(rms)) * 0.01, 3)
+
+
+def _config_for_decode() -> Config:
+    from simplify.config import load_config
+
+    return load_config()
 
 
 def resolve_music(plan: dict, music_dir: Path) -> tuple[Path | None, float, list[str]]:
@@ -114,8 +148,12 @@ def premix_command(
     graph = [f"[0:a]{VOICE_CHAIN},{STEREO},asplit=2[voice][vsc]"]
     beds = []
     for k, c in enumerate(cues, start=1):
-        ms = max(0, round(c.at * 1000))
-        graph.append(f"[{k}:a]{STEREO},volume={c.gain_db}dB,adelay={ms}:all=1[s{k}]")
+        ms = max(0, round((c.at - c.lead) * 1000))
+        vol = c.volume_db if c.volume_db is not None else c.gain_db
+        graph.append(
+            f"[{k}:a]{STEREO},silenceremove=start_periods=1:start_threshold={ONSET_DB}dB,"
+            f"volume={vol:.2f}dB,adelay={ms}:all=1[s{k}]"
+        )
         beds.append(f"[s{k}]")
     if music is not None:
         m = len(cues) + 1
@@ -148,11 +186,16 @@ def premix_command(
 _EBU = re.compile(r"I:\s+(-?[\d.]+|-inf) LUFS.*?Peak:\s+(-?[\d.]+|-inf) dBFS", re.S)
 
 
-def measure(config: Config, path: Path) -> dict:
-    """Integrated loudness (LUFS) and true peak (dBTP) of the first audio stream."""
+def measure(config: Config, path: Path, pad: float = 0.0) -> dict:
+    """Integrated loudness (LUFS), true peak (dBTP) and loudest 400 ms momentary loudness.
+
+    `pad` adds that much silence after the audio. Momentary loudness needs a full 400 ms
+    window, so a 50 ms tick measures as silence (-inf) unless it's padded.
+    """
+    af = (f"apad=pad_dur={pad}," if pad else "") + "ebur128=peak=true"
     proc = subprocess.run(
         [config.ffmpeg, "-hide_banner", "-nostats", "-i", str(path), "-map", "0:a:0",
-         "-af", "ebur128=peak=true", "-f", "null", "-"],
+         "-af", af, "-f", "null", "-"],
         capture_output=True, text=True,
     )
     body, _, summary = proc.stderr.rpartition("Summary:")
@@ -199,10 +242,33 @@ def to_target(config: Config, src: Path, dst: Path) -> dict:
             "lufs": round(after["lufs"], 1), "true_peak": round(after["true_peak"], 1)}
 
 
+def level_cues(config: Config, work: Path, cut: Path, duration: float, cues: list[Cue]) -> float:
+    """Set each cue's file gain so its loudest moment sits `gain_db` from the voice's
+    integrated loudness, whatever level the file itself was mastered at. Returns the voice LUFS."""
+    voice = work / "voice_only.wav"
+    subprocess.run(premix_command(config, cut, duration, [], None, 0, voice, None), capture_output=True, check=True)
+    voice_lufs = measure(config, voice)["lufs"]
+    voice.unlink(missing_ok=True)
+    peaks: dict[Path, float] = {}
+    for c in cues:
+        if c.file not in peaks:
+            peaks[c.file] = measure(config, c.file, pad=SFX_PAD)["max_momentary"]
+        if peaks[c.file] > -70:
+            gain = voice_lufs + c.gain_db - peaks[c.file]
+            c.volume_db = round(min(MAX_SFX_BOOST, gain), 2)  # cutting is always safe; cap boosts
+    return voice_lufs
+
+
+SFX_PAD = 1.0  # s of silence added when measuring an effect, so short ones fill the 400 ms window
+MAX_SFX_BOOST = 30.0  # dB; never boost an effect more than this, whatever the meter says
+
+
 def build_mixes(config: Config, work: Path, plan: dict, pieces: list[dict], cut: Path, duration: float) -> MixResult:
     cues, warnings = resolve_sfx(plan, pieces, config.sfx)
     music, music_gain, mw = resolve_music(plan, config.music)
     warnings += mw
+    if cues:
+        level_cues(config, work, cut, duration, cues)
     files, loudness = {}, {}
     variants = {"nomusic": None, "yt": music}
     for name, track in variants.items():
@@ -251,4 +317,4 @@ def write_assets(work: Path, cues: list[Cue], music: Path | None, config: Config
 
 def _license(sources: dict, name: str) -> dict:
     s = sources.get(name, {})
-    return {"source": s.get("source"), "license": s.get("license")}
+    return {"source": s.get("source"), "license": s.get("license"), "ai_generated": s.get("ai_generated")}

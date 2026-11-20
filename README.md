@@ -61,7 +61,7 @@ Claude writes `Work/<take-id>/plan.json` and `plan.md`; render builds the cut fr
 1. **Keep.** Read `transcript.txt` and find restarts: Geo stops and says the whole sentence again. Keep the last complete attempt. Make `keep` spans that start about 0.08 s before the first word and end about 0.15 s after the last, so a join leaves about a 0.25 s pause. The first span starts on the first word (no intro). Don't trim pauses inside a span; `pause_target` does that.
 2. **Captions.** 3 to 5 words, at most 2 lines, from a word's start to a word's end. Use Geo's words; fix spelling only (its/it's, "an agent" misheard as "and agent"). Highlight one or two key words per chunk, as they're written in `text`.
 3. **Overlays.** `card` in the upper third for a quick point (`box` in output pixels, clear of the bottom 20% and right 10%). One `blueprint-steps` full-screen cut for the core analogy, with each `reveal` on the word Geo says it on (set `word` so plan-check can confirm). `signoff` for the end beat.
-4. **Sound.** `hit` on the hook, `pop` for cards, `whoosh` into and out of full-screen, `tick` per checklist step, `ding` on the takeaway. Quiet: -20 to -24 dB.
+4. **Sound.** `hit` on the hook, `pop` for cards, `whoosh` into and out of full-screen, `tick` per checklist step, `ding` on the takeaway. `gain_db` is the effect's loudest moment relative to the voice's average loudness: -12 to -18 sits clearly under the voice.
 5. **Color.** Run `simplify color-match <take-ids...>` for the session's takes and copy the suggestions into `color` (or use `--write`). If a take opens with a white card held to the camera, set `color.white_card` to its time and box and make sure that span is cut. Keep values gentle; the footage is already standard color.
 6. **Flags.** Read the transcript for claims about what AI can do and flag anything overstated (`fact-check`), plus dropouts and clipping from `audio_report.json`, caption spelling fixes (`wording`), and length. Never cut a problem silently.
 7. Run `simplify plan-check <take-id>` until it shows 0 errors. Warnings are for Geo.
@@ -126,17 +126,17 @@ Render builds two mixes from the cut, both at about -14 LUFS integrated with tru
 Steps:
 1. **Voice.** `voice_48k.wav` is channel 1 with every clipped span from `audio_report.json` replaced by the safety track, raised by `ch2_gain_db`, with 10 ms crossfades. Dropouts stay flagged, never hidden.
 2. **Cleanup.** High-pass at 80 Hz, light FFT noise reduction (8 dB, tracking the noise floor), gentle 3:1 compression.
-3. **Sound effects.** Each plan cue plays its file from `Tools/SFX` (named file, or the first matching `<sound>*`) at its cut time and `gain_db`. Missing files are skipped with a warning.
+3. **Sound effects.** Each plan cue plays its file from `Tools/SFX` (named file, or the first matching `<sound>*`) at its cut time. Leading silence is trimmed so the effect lands on its word; a `whoosh` starts early by its peak time so its loudest moment lands on the cut. Each file is measured (padded with silence, since a 50 ms tick can't fill the meter's 400 ms window) and set so its loudest moment sits `gain_db` from the voice's loudness, whatever level the file was mastered at; boosts are capped at 30 dB. Missing files are skipped with a warning.
 4. **Loudness.** Measure, gain to -14 LUFS, limit at -2 dBFS, re-measure and correct until within 0.3 LU.
 5. **Checks.** The loudest moment of effects + music must sit at least 6 LU under the voice, and true peak under -1 dBTP; `audio_mix.json` has the numbers.
 
 `assets.json` lists every effect and music file used, its cue times, and the `source` and `license` recorded for it in `Tools/SFX/sources.json` or `Tools/Music/sources.json`:
 
 ```json
-{ "pop-01.wav": { "source": "https://...", "license": "CC0" } }
+{ "pop.wav": { "source": "https://soundza.com/sound/pop", "license": "Soundza Standard License", "ai_generated": false } }
 ```
 
-A file with nothing recorded is a warning: only use sounds whose license allows commercial use.
+A file with nothing recorded is a warning: only use sounds whose license allows commercial use. AI-generated sounds are fine; record `ai_generated` so `assets.json` shows it. The current set comes from [Soundza](https://soundza.com) (free for commercial use, no attribution required).
 
 ## Color
 

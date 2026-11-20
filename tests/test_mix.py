@@ -60,7 +60,7 @@ def test_resolve_sfx_globs_explicit_files_and_counts_missing(tmp_path):
     plan = {"sfx": [{"at": 1.0, "sound": "pop"}, {"at": 2.0, "sound": "tick", "file": "tick.wav", "gain_db": -24},
                     {"at": 3.0, "sound": "ding"}, {"at": 4.0, "sound": "ding"}]}
     cues, warnings = mix.resolve_sfx(plan, PIECES, tmp_path)
-    assert [(c.file.name, c.at, c.gain_db) for c in cues] == [("pop-01.wav", 1.0, -20.0), ("tick.wav", 2.0, -24)]
+    assert [(c.file.name, c.at, c.gain_db) for c in cues] == [("pop-01.wav", 1.0, -16.0), ("tick.wav", 2.0, -24)]
     assert warnings == ["no ding* in Tools/SFX; skipped 2 cues"]
 
 
@@ -77,12 +77,66 @@ def test_premix_ducks_music_under_voice_only_when_there_is_music(tmp_path):
     with_music = mix.premix_command(CONFIG, tmp_path / "cut.mov", 10, [cue], tmp_path / "bed.wav", -24, tmp_path / "o.wav", tmp_path / "b.wav")
     graph = with_music[with_music.index("-filter_complex") + 1]
     assert "sidechaincompress" in graph and "[mraw][vsc]" in graph
-    assert "adelay=1500:all=1" in graph and "volume=-22dB" in graph
+    assert "adelay=1500:all=1" in graph and "volume=-22.00dB" in graph
     assert "afftdn" in graph and "highpass=f=80" in graph
     assert with_music.count("-map") == 2  # the mix and the bed alone
     voice_only = mix.premix_command(CONFIG, tmp_path / "cut.mov", 10, [], None, 0, tmp_path / "o.wav", tmp_path / "b.wav")
     assert "sidechaincompress" not in voice_only[voice_only.index("-filter_complex") + 1]
     assert voice_only.count("-map") == 1
+
+
+def test_sfx_start_trims_leading_silence_and_whoosh_leads_by_its_peak(tmp_path):
+    cues = [mix.Cue(tmp_path / "pop.wav", "pop", 2.0, -22), mix.Cue(tmp_path / "w.wav", "whoosh", 5.0, -20, lead=0.39)]
+    cmd = mix.premix_command(CONFIG, tmp_path / "cut.mov", 10, cues, None, 0, tmp_path / "o.wav", tmp_path / "b.wav")
+    graph = cmd[cmd.index("-filter_complex") + 1]
+    assert graph.count("silenceremove=start_periods=1") == 2
+    assert "adelay=2000:all=1" in graph and "adelay=4610:all=1" in graph
+
+
+@needs_ffmpeg
+def test_peak_offset_finds_a_whoosh_swell(tmp_path):
+    t = np.arange(int(0.9 * RATE)) / RATE
+    swell = np.sin(np.pi * t / 0.9) ** 4 * np.sin(2 * np.pi * 700 * t) * 0.5  # peaks at 0.45 s
+    x = np.concatenate([np.zeros(int(0.05 * RATE)), swell]).astype(np.float32)  # 50 ms of silence first
+    write_wav(CONFIG, x, RATE, tmp_path / "whoosh.wav")
+    # Measured from the first audible sample (what silenceremove trims to): the sin^4 swell
+    # only passes -50 dBFS ~0.08 s in, so its peak is ~0.37 s after that.
+    assert mix.peak_offset(tmp_path / "whoosh.wav") == pytest.approx(0.37, abs=0.03)
+    (tmp_path / "whoosh.wav").rename(tmp_path / "whoosh-a.wav")
+    cues, _ = mix.resolve_sfx({"sfx": [{"at": 3.0, "sound": "whoosh"}, {"at": 4.0, "sound": "pop"}]}, PIECES, tmp_path)
+    assert cues[0].lead == pytest.approx(0.37, abs=0.03)
+
+
+@needs_ffmpeg
+def test_short_effects_measure_when_padded(tmp_path):
+    tick = (0.5 * np.sin(2 * np.pi * 2400 * np.arange(int(0.05 * RATE)) / RATE)).astype(np.float32)
+    write_wav(CONFIG, tick, RATE, tmp_path / "tick.wav")
+    assert mix.measure(CONFIG, tmp_path / "tick.wav")["max_momentary"] < -70  # a 50 ms file can't fill 400 ms
+    padded = mix.measure(CONFIG, tmp_path / "tick.wav", pad=mix.SFX_PAD)["max_momentary"]
+    assert -40 < padded < -10
+
+
+@needs_ffmpeg
+def test_level_cues_sets_effects_relative_to_the_voice(tmp_path):
+    t = np.arange(4 * RATE) / RATE
+    voice = (0.05 * np.sin(2 * np.pi * 200 * t) * (np.sin(2 * np.pi * 3 * t) > 0)).astype(np.float32)
+    write_wav(CONFIG, voice, RATE, tmp_path / "v.wav")
+    cut = tmp_path / "cut.mov"
+    subprocess.run([CONFIG.ffmpeg, "-v", "error", "-f", "lavfi", "-i", "color=c=black:s=64x64:d=4", "-i", str(tmp_path / "v.wav"),
+                    "-map", "0:v", "-map", "1:a", "-c:v", "libx264", "-c:a", "pcm_s24le", "-shortest", str(cut)], check=True)
+    loud = (0.9 * np.sin(2 * np.pi * 900 * np.arange(int(0.1 * RATE)) / RATE)).astype(np.float32)
+    write_wav(CONFIG, loud, RATE, tmp_path / "pop.wav")
+    cues = [mix.Cue(tmp_path / "pop.wav", "pop", 1.0, -14), mix.Cue(tmp_path / "pop.wav", "pop", 2.0, -6)]
+    voice_lufs = mix.level_cues(CONFIG, tmp_path, cut, 4.0, cues)
+    file_peak = mix.measure(CONFIG, tmp_path / "pop.wav", pad=mix.SFX_PAD)["max_momentary"]
+    assert cues[0].volume_db == pytest.approx(voice_lufs - 14 - file_peak, abs=0.01)
+    assert cues[1].volume_db - cues[0].volume_db == pytest.approx(8, abs=0.01)
+    assert cues[0].volume_db < -30  # big cuts are allowed; only boosts are capped
+    quiet = (0.002 * np.sin(2 * np.pi * 900 * np.arange(int(0.1 * RATE)) / RATE)).astype(np.float32)
+    write_wav(CONFIG, quiet, RATE, tmp_path / "faint.wav")
+    faint = [mix.Cue(tmp_path / "faint.wav", "pop", 1.0, 0)]
+    mix.level_cues(CONFIG, tmp_path, cut, 4.0, faint)
+    assert faint[0].volume_db <= mix.MAX_SFX_BOOST
 
 
 # Loudness
@@ -134,8 +188,9 @@ def test_render_mixes_sfx_and_music_and_records_assets(clip, tmp_path, monkeypat
     assert cli.main(["render", "IMG_0001", "--proxy"]) == 0
     out = capsys.readouterr().out
     assets = json.loads((work / "assets.json").read_text())
-    assert assets["sfx"] == [{"file": "pop.wav", "sound": "pop", "cues": [0.5], "source": "test", "license": "CC0"}]
-    assert assets["music"] == {"file": "bed.wav", "source": None, "license": None}
+    assert assets["sfx"] == [{"file": "pop.wav", "sound": "pop", "cues": [0.5], "source": "test", "license": "CC0",
+                              "ai_generated": None}]
+    assert assets["music"] == {"file": "bed.wav", "source": None, "license": None, "ai_generated": None}
     assert "bed.wav: no source/license" in out  # the music bed's license isn't recorded
     loud = json.loads((work / "audio_mix.json").read_text())["loudness"]
     for name in ("nomusic", "yt"):

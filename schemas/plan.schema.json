@@ -89,7 +89,7 @@
           "at": { "$ref": "#/$defs/time" },
           "sound": { "enum": ["whoosh", "pop", "tick", "ding", "hit"] },
           "file": { "type": "string", "description": "File in Tools/SFX; defaults to the first one named after `sound`." },
-          "gain_db": { "type": "number", "maximum": 0, "default": -20 }
+          "gain_db": { "type": "number", "maximum": 0, "default": -16, "description": "The effect's loudest moment relative to the voice's average loudness, in LU. -12 to -18 sits clearly under the voice." }
         }
       }
     },
