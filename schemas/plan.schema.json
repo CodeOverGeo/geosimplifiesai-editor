@@ -11,7 +11,7 @@
     "take_id": { "type": "string", "pattern": "^[A-Za-z0-9._-]+$" },
     "title": { "type": "string", "description": "Working title, e.g. the outline's question." },
     "pause_target": {
-      "type": "number", "minimum": 0.1, "maximum": 1.0, "default": 0.25,
+      "type": "number", "minimum": 0.1, "maximum": 1.0, "default": 0.35,
       "description": "Pauses inside kept material longer than this are shortened to it."
     },
     "zoom": {
@@ -113,7 +113,7 @@
       "properties": {
         "youtube": { "type": "boolean", "default": true, "description": "Music bed in the _yt export. The TikTok export never has music." },
         "track": { "type": ["string", "null"], "description": "File in Tools/Music." },
-        "gain_db": { "type": "number", "maximum": 0, "default": -24 }
+        "gain_db": { "type": "number", "maximum": 0, "default": -24, "description": "The music's average loudness relative to the voice's, in LU, before ducking. -22 to -26 is a quiet bed." }
       }
     },
     "color": {

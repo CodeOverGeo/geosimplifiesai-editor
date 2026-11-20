@@ -2,7 +2,7 @@
   "version": 1,
   "take_id": "IMG_6157",
   "title": "What's an AI agent?",
-  "pause_target": 0.25,
+  "pause_target": 0.35,
   "zoom": {
     "amount": 1.12,
     "center": [
@@ -385,8 +385,8 @@
   ],
   "music": {
     "youtube": true,
-    "track": null,
-    "gain_db": -26
+    "track": "soft-pads-electric-piano.wav",
+    "gain_db": -24
   },
   "color": {
     "exposure": 0,
@@ -400,7 +400,7 @@
   "flags": [
     {
       "type": "length",
-      "note": "The cut is about 40 s with pauses trimmed to 0.25 s, under the 45 s minimum (outlines usually aim for 50 to 60). You talk at a quick pace and cutting the two retakes removes about 18 s. Options: keep it short, raise pause_target to 0.5 s (about 44.5 s, still just under), or add a line."
+      "note": "The cut is about 42 s with pauses trimmed to 0.35 s, under the 45 s minimum (outlines usually aim for 50 to 60). You talk at a quick pace and cutting the two retakes removes about 18 s. Options: keep it short, a slightly slower delivery, or add a line."
     },
     {
       "type": "fact-check",

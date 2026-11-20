@@ -8,7 +8,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 DEFAULT_ROOT = Path.home() / "Videos" / "Simplify AI"
-DEFAULT_WHISPER_MODEL = "ggml-base.en.bin"
+DEFAULT_WHISPER_MODEL = "ggml-small.en.bin"
 FIXTURE_NAME = "IMG_6157.MOV"
 # Homebrew's plain `ffmpeg` has no libass (needed to burn in captions); `ffmpeg-full`
 # does but is keg-only, so it isn't on PATH. Prefer it when present.

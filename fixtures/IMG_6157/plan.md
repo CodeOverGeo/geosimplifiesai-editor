@@ -1,12 +1,12 @@
 # IMG_6157: What's an AI agent?
 
-**Cut:** about 40 s from a 72 s take. 3 pieces kept, 2 retakes removed, pauses trimmed to 0.25 s.
+**Cut:** about 42 s from a 72 s take. 3 pieces kept, 2 retakes removed, pauses trimmed to 0.35 s.
 Times below are positions in the original take.
 
 > Test take for building the pipeline; it won't be posted. The fact-check and wording notes are here to show the format, not for Geo to act on.
 
 ## Needs your call
-- **Length.** About 40 s, under the 45 s minimum. Cutting the two retakes removes about 18 s, and you talk at a quick pace. Options: keep it short, loosen pauses to 0.5 s (about 44.5 s), or record an extra line.
+- **Length.** About 42 s, under the 45 s minimum. Cutting the two retakes removes about 18 s, and you talk at a quick pace. Options: keep it short, a slightly slower delivery, or record an extra line.
 - **Sign-off.** You said "Let's see what we **can** simplify next." Captions and the sign-off card use that. Is that the official wording?
 
 ## Cuts
