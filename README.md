@@ -22,7 +22,7 @@ Use `ffmpeg-full`, not `ffmpeg`: Homebrew's plain `ffmpeg` is built without liba
 | Variable | Default | |
 |---|---|---|
 | `SIMPLIFY_ROOT` | `~/Videos/Simplify AI` | Media folders: `Raw/`, `Tools/{SFX,Music,Fonts}`, `Exports/`, `Work/`. Created if missing. |
-| `SIMPLIFY_WHISPER_MODEL` | `ggml-base.en.bin` | Model file in `Tools/`. Set to `ggml-small.en.bin` for better accuracy. |
+| `SIMPLIFY_WHISPER_MODEL` | `ggml-small.en.bin` | Model file in `Tools/`. `ggml-base.en.bin` is faster but mishears more ("and agent" for "an agent"). |
 | `SIMPLIFY_FFMPEG_DIR` | Homebrew's `ffmpeg-full/bin`, else PATH | Folder holding `ffmpeg` and `ffprobe`. |
 
 Brand fonts (Fraunces, Inter, JetBrains Mono) can go in `Tools/Fonts` or be installed system-wide.
@@ -58,7 +58,7 @@ Claude writes `Work/<take-id>/plan.json` and `plan.md`; render builds the cut fr
 
 **Every time in the plan is a source time**: seconds into the original take, read straight off `transcript.json`. Render maps them onto the cut.
 
-1. **Keep.** Read `transcript.txt` and find restarts: Geo stops and says the whole sentence again. Keep the last complete attempt. Make `keep` spans that start about 0.08 s before the first word and end about 0.15 s after the last, so a join leaves about a 0.25 s pause. The first span starts on the first word (no intro). Don't trim pauses inside a span; `pause_target` does that. Set `zoom` (usually `{"amount": 1.12, "center": [0.5, 0.35]}`, with `center` on the face) so every cut alternates between wide and punched in; render does the framing on the 4K source, so the tight pieces stay sharp.
+1. **Keep.** Read `transcript.txt` and find restarts: Geo stops and says the whole sentence again. Keep the last complete attempt. Make `keep` spans that start about 0.12 s before the first word and end about 0.22 s after the last, so a join leaves about a 0.35 s pause (the default `pause_target`). The first span starts on the first word (no intro). Don't trim pauses inside a span; `pause_target` does that. Set `zoom` (usually `{"amount": 1.12, "center": [0.5, 0.35]}`, with `center` on the face) so every cut alternates between wide and punched in; render does the framing on the 4K source, so the tight pieces stay sharp.
 2. **Captions.** 3 to 5 words, at most 2 lines, from a word's start to a word's end. Use Geo's words; fix spelling only (its/it's, "an agent" misheard as "and agent"). Highlight one or two key words per chunk, as they're written in `text`.
 3. **Overlays.** `card` in the upper third for a quick point (`box` in output pixels, clear of the bottom 20% and right 10%). One `blueprint-steps` full-screen cut for the core analogy, with each `reveal` on the word Geo says it on (set `word` so plan-check can confirm). `signoff` for the end beat.
 4. **Sound.** `hit` on the hook, `pop` for cards, `whoosh` into and out of full-screen, `tick` per checklist step, `ding` on the takeaway. `gain_db` is the effect's loudest moment relative to the voice's average loudness: -12 to -18 sits clearly under the voice.

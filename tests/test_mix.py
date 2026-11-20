@@ -199,3 +199,13 @@ def test_render_mixes_sfx_and_music_and_records_assets(clip, tmp_path, monkeypat
         assert (work / f"mix_{name}.wav").is_file()
     delivered = mix.measure(CONFIG, work / "render_proxy.mp4")
     assert abs(delivered["lufs"] - mix.TARGET_LUFS) <= 1.0
+
+
+@needs_ffmpeg
+def test_level_music_sets_the_bed_relative_to_the_voice(tmp_path):
+    t = np.arange(3 * RATE) / RATE
+    loud_bed = (0.5 * np.sin(2 * np.pi * 220 * t)).astype(np.float32)  # mastered loud
+    write_wav(CONFIG, loud_bed, RATE, tmp_path / "bed.wav")
+    bed_lufs = mix.measure(CONFIG, tmp_path / "bed.wav")["lufs"]
+    gain = mix.level_music(CONFIG, tmp_path / "bed.wav", -24, voice_lufs=-35.0)
+    assert bed_lufs + gain == pytest.approx(-59.0, abs=0.05)  # 24 LU under a -35 LUFS voice

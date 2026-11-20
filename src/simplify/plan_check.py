@@ -21,7 +21,7 @@ CAPTION_LINE_CHARS = 22
 HOOK_MAX_LEAD = 0.25  # s of silence allowed before the first word
 TARGET_LENGTH = (45.0, 75.0)
 WORD_SNAP = 0.15  # s; how far a caption edge may sit from a word edge
-DEFAULT_PAUSE = 0.25
+DEFAULT_PAUSE = 0.35
 
 
 @dataclass(frozen=True)

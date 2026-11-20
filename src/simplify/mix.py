@@ -259,6 +259,15 @@ def level_cues(config: Config, work: Path, cut: Path, duration: float, cues: lis
     return voice_lufs
 
 
+def level_music(config: Config, music: Path, gain_db: float, voice_lufs: float) -> float:
+    """The file gain that puts the music's integrated loudness `gain_db` LU from the voice's
+    (before ducking), whatever level the track was mastered at."""
+    music_lufs = measure(config, music)["lufs"]
+    if music_lufs < -70:
+        return gain_db
+    return round(min(MAX_SFX_BOOST, voice_lufs + gain_db - music_lufs), 2)
+
+
 SFX_PAD = 1.0  # s of silence added when measuring an effect, so short ones fill the 400 ms window
 MAX_SFX_BOOST = 30.0  # dB; never boost an effect more than this, whatever the meter says
 
@@ -267,8 +276,10 @@ def build_mixes(config: Config, work: Path, plan: dict, pieces: list[dict], cut:
     cues, warnings = resolve_sfx(plan, pieces, config.sfx)
     music, music_gain, mw = resolve_music(plan, config.music)
     warnings += mw
-    if cues:
-        level_cues(config, work, cut, duration, cues)
+    if cues or music is not None:
+        voice_lufs = level_cues(config, work, cut, duration, cues)
+        if music is not None:
+            music_gain = level_music(config, music, music_gain, voice_lufs)
     files, loudness = {}, {}
     variants = {"nomusic": None, "yt": music}
     for name, track in variants.items():
