@@ -1,0 +1,36 @@
+/* Dark Blueprint theme shared by every overlay template.
+   Fonts are injected at render time (@font-face from Tools/Fonts), see overlays.py. */
+:root {
+  --navy: #0F172A;
+  --navy-2: #16213B;
+  --blue: #60A5FA;
+  --cobalt: #2563EB;
+  --orange: #EA580C;
+  --paper: #F8FAFC;
+  --grid: rgba(96, 165, 250, 0.10);
+  --grid-major: rgba(96, 165, 250, 0.20);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  width: 1080px; height: 1920px; overflow: hidden;
+  background: transparent;
+  -webkit-font-smoothing: antialiased;
+}
+.fraunces {
+  font-family: "Fraunces", serif;
+  font-weight: 600;
+  font-variation-settings: "opsz" 72, "SOFT" 0, "WONK" 0;
+}
+.mono { font-family: "JetBrains Mono", monospace; font-weight: 600; letter-spacing: 0.04em; }
+.inter { font-family: "Inter", sans-serif; }
+.grid {
+  background-color: var(--navy);
+  background-image:
+    linear-gradient(var(--grid-major) 2px, transparent 2px),
+    linear-gradient(90deg, var(--grid-major) 2px, transparent 2px),
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 200px 200px, 200px 200px, 40px 40px, 40px 40px;
+}
+.slash { color: var(--orange); }
+.hl { color: var(--orange); }

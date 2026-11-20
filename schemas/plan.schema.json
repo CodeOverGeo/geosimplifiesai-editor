@@ -58,6 +58,10 @@
             "description": "Replaces the camera picture; Geo's audio keeps playing."
           },
           "box": { "$ref": "#/$defs/box" },
+          "hide_captions": {
+            "type": "boolean", "default": false,
+            "description": "Drop captions that overlap this overlay, when it already shows the words (the sign-off), so text never appears twice."
+          },
           "props": { "type": "object", "description": "Template inputs (label, text, goal, steps...)." },
           "reveals": {
             "type": "array",

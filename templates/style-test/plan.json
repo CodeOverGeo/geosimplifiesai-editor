@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "take_id": "style-test",
+  "title": "Style test v2: the locked look",
+  "keep": [{ "in": 0.0, "out": 10.0, "note": "Stand-in footage: a still (the avatar), 10 s" }],
+  "captions": [
+    { "start": 0.2, "end": 1.4, "text": "What's an AI agent?", "highlight": ["agent?"] },
+    { "start": 1.4, "end": 2.3, "text": "Think of it like" },
+    { "start": 2.3, "end": 3.5, "text": "an intern with a checklist.", "highlight": ["intern", "checklist."] },
+    { "start": 4.6, "end": 5.6, "text": "First, it checks your calendar," },
+    { "start": 5.6, "end": 6.6, "text": "then it emails the client," },
+    { "start": 6.6, "end": 7.7, "text": "then it confirms the times." },
+    { "start": 8.1, "end": 9.0, "text": "That was simple." },
+    { "start": 9.0, "end": 9.5, "text": "Let's see what" },
+    { "start": 9.5, "end": 10.0, "text": "we simplify next." }
+  ],
+  "overlays": [
+    {
+      "template": "card", "start": 1.4, "end": 3.6,
+      "box": { "x": 90, "y": 170, "w": 860, "h": 260 },
+      "props": { "label": "// AI AGENT", "text": "An intern with a checklist" }
+    },
+    {
+      "template": "blueprint-steps", "start": 3.7, "end": 8.0, "fullscreen": true,
+      "props": {
+        "label": "// AGENT AT WORK", "goal": "Book a client meeting",
+        "steps": ["Check your calendar", "Email the client", "Confirm the times"], "done": "Done"
+      },
+      "reveals": [
+        { "item": "goal", "at": 3.9 },
+        { "item": "step-1", "at": 4.8, "word": "checks" },
+        { "item": "step-2", "at": 5.8, "word": "emails" },
+        { "item": "step-3", "at": 6.8, "word": "confirms" },
+        { "item": "done", "at": 7.5 }
+      ]
+    },
+    {
+      "template": "signoff", "start": 8.1, "end": 10.0, "hide_captions": true,
+      "box": { "x": 90, "y": 170, "w": 860, "h": 330 },
+      "props": {
+        "lines": ["That was simple.", "Let's see what we simplify next."],
+        "highlight": ["simple.", "simplify"], "handle": "@geosimplifiesai"
+      },
+      "reveals": [{ "item": "line-2", "at": 9.0 }]
+    }
+  ]
+}

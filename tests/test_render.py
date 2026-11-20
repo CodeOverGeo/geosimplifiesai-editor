@@ -5,7 +5,7 @@ import pytest
 from conftest import CONFIG, needs_ffmpeg
 
 from simplify import cli
-from simplify.render import FADE, ffmpeg_command
+from simplify.render import FADE, cut_command, finish_command, visible_captions
 from simplify.timeline import build_pieces, to_cut
 
 KEEPS = [{"in": 1.9, "out": 10.0}, {"in": 20.0, "out": 25.0}]
@@ -38,15 +38,36 @@ def test_to_cut_maps_source_times():
     assert to_cut(99, pieces) == pieces[-1]["cut_out"]
 
 
-def test_command_seeks_each_piece_and_fades_every_edge(tmp_path):
+def test_cut_pass_seeks_each_piece_and_fades_every_edge(tmp_path):
     pieces = build_pieces(KEEPS, SILENCES, 0.25)
-    cmd = ffmpeg_command(CONFIG, tmp_path / "src.MOV", tmp_path / "a.wav", pieces, (540, 960), "proxy", tmp_path / "o.mp4")
+    cmd = cut_command(CONFIG, tmp_path / "src.MOV", tmp_path / "a.wav", pieces, (540, 960), "proxy", tmp_path / "c.mov")
     assert cmd.count("-ss") == len(pieces)
     graph = cmd[cmd.index("-filter_complex") + 1]
     assert graph.count(f"afade=t=in:d={FADE}") == len(pieces)
     assert f"concat=n={len(pieces)}:v=1:a=1" in graph
     assert "crop=540:960" in graph
-    assert "bt709" in cmd
+    assert "pcm_s24le" in cmd  # audio stays uncompressed until the finish pass
+    assert "overlay" not in graph
+
+
+def test_finish_pass_stacks_overlays_then_captions(tmp_path):
+    ovs = [(tmp_path / "a", 1.31), (tmp_path / "b", 19.74)]
+    cmd = finish_command(CONFIG, tmp_path / "cut.mov", "proxy", tmp_path / "o.mp4", ("T/captions.ass", ".fonts"), ovs)
+    graph = cmd[cmd.index("-filter_complex") + 1]
+    assert graph.index("setpts=PTS-STARTPTS+1.3100/TB") < graph.index("setpts=PTS-STARTPTS+19.7400/TB")
+    assert graph.count("overlay=eof_action=pass") == 2
+    assert graph.index("overlay") < graph.index("subtitles=filename=T/captions.ass")
+    assert str(tmp_path / "a" / "%05d.png") in cmd
+    assert "bt709" in cmd and "aac" in cmd
+
+
+def test_hide_captions_drops_overlapping_captions():
+    plan = {
+        "captions": [{"start": 1, "end": 2, "text": "a b c"}, {"start": 5, "end": 6, "text": "d e f"}],
+        "overlays": [{"template": "signoff", "start": 4.5, "end": 7, "hide_captions": True},
+                     {"template": "card", "start": 0, "end": 3}],
+    }
+    assert [c["text"] for c in visible_captions(plan)] == ["a b c"]
 
 
 @needs_ffmpeg

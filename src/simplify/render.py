@@ -3,10 +3,12 @@
 Deterministic: the same plan and source give the same cut. Steps:
 1. Split each keep around the pause portions to remove (timeline.build_pieces) and
    write timemap.json, which captions and overlays use to place themselves.
-2. ffmpeg: each piece's video is input-seeked from the source (fast; only the
+2. Cut pass: each piece's video is input-seeked from the source (fast; only the
    needed frames are decoded), audio comes from ch1_48k.wav. Every piece gets an
-   8 ms fade at both edges, so joins never click and lengths stay exact.
-3. Concatenate, scale/crop to 1080x1920 (540x960 for --proxy), encode H.264/AAC.
+   8 ms fade at both edges, so joins never click and lengths stay exact. Concatenate
+   and scale/crop to 1080x1920 (540x960 for --proxy) into cut[_proxy].mov.
+3. Overlay frames are rendered from templates/ (overlays.py), captions to captions.ass.
+4. Finish pass: overlays, then captions on top of the cut; encode H.264/AAC.
 """
 
 from __future__ import annotations
@@ -16,7 +18,7 @@ import subprocess
 import time
 from pathlib import Path
 
-from simplify import captions
+from simplify import captions, overlays
 from simplify.config import Config
 from simplify.media import MediaError
 from simplify.plan_check import DEFAULT_PAUSE, load_and_check
@@ -50,12 +52,20 @@ def write_timemap(work: Path, plan: dict, silences: list[dict]) -> dict:
     return timemap
 
 
-def ffmpeg_command(
+# Pass 1 intermediate: visually lossless video, uncompressed audio, so the only lossy
+# encode is the delivery one in pass 2.
+CUT_ENCODE = {
+    "proxy": ["-c:v", "libx264", "-preset", "veryfast", "-crf", "16"],
+    "full": ["-c:v", "libx264", "-preset", "veryfast", "-crf", "10"],
+}
+
+
+def cut_command(
     config: Config, source: Path, audio: Path, pieces: list[dict], size: tuple[int, int],
-    quality: str, out: Path, subtitles: tuple[str, str] | None = None,
+    quality: str, out: Path,
 ) -> list[str]:
-    """`subtitles` is (ass_file, fonts_dir), both relative to Work/: ffmpeg runs there so
-    the filter needs no escaping for spaces in the media folder's path."""
+    """Pass 1: join the pieces and scale/crop. Overlays are NOT added here: with ~20 seeked
+    source inputs in one graph, an overlay input reaching its end stalls ffmpeg."""
     w, h = size
     cmd = [config.ffmpeg, "-v", "error", "-y"]
     for p in pieces:
@@ -75,11 +85,39 @@ def ffmpeg_command(
     graph.append("".join(f"[v{i}][a{i}]" for i in range(n)) + f"concat=n={n}:v=1:a=1[vc][ac]")
     graph.append(
         f"[vc]scale={w}:{h}:force_original_aspect_ratio=increase:flags=bicubic,"
-        f"crop={w}:{h},setsar=1"
+        f"crop={w}:{h},setsar=1,format=yuv420p[vout]"
+    )
+    cmd += ["-filter_complex", ";".join(graph), "-map", "[vout]", "-map", "[ac]"]
+    cmd += CUT_ENCODE[quality] + ["-pix_fmt", "yuv420p", "-r", str(FPS), "-c:a", "pcm_s24le", str(out)]
+    return cmd
+
+
+def finish_command(
+    config: Config, cut: Path, quality: str, out: Path,
+    subtitles: tuple[str, str] | None = None, overlays: list[tuple[Path, float]] | None = None,
+) -> list[str]:
+    """Pass 2: overlays, then captions on top, then the delivery encode.
+
+    `overlays` is (frames_dir, cut_start) per overlay, composited in plan order; a
+    full-screen overlay's frames are opaque, so they replace the camera picture.
+    `subtitles` is (ass_file, fonts_dir), both relative to Work/: ffmpeg runs there so
+    the filter needs no escaping for spaces in the media folder's path.
+    """
+    overlays = overlays or []
+    cmd = [config.ffmpeg, "-v", "error", "-y", "-i", str(cut)]
+    for frames, _ in overlays:
+        cmd += ["-framerate", str(FPS), "-i", str(frames / "%05d.png")]
+    graph, last = [], "0:v"
+    for k, (_, start) in enumerate(overlays):
+        graph.append(f"[{k + 1}:v]setpts=PTS-STARTPTS+{start:.4f}/TB[ov{k}]")
+        graph.append(f"[{last}][ov{k}]overlay=eof_action=pass:format=auto[b{k}]")
+        last = f"b{k}"
+    graph.append(
+        f"[{last}]null"
         + (f",subtitles=filename={subtitles[0]}:fontsdir={subtitles[1]}" if subtitles else "")
         + ",format=yuv420p[vout]"
     )
-    cmd += ["-filter_complex", ";".join(graph), "-map", "[vout]", "-map", "[ac]"]
+    cmd += ["-filter_complex", ";".join(graph), "-map", "[vout]", "-map", "0:a"]
     cmd += ENCODE[quality] + COMMON_OUT + [str(out)]
     return cmd
 
@@ -92,10 +130,17 @@ def write_captions(work: Path, plan: dict, pieces: list[dict], measure) -> tuple
     """
     for stale in ("captions.ass", "captions.srt"):
         (work / stale).unlink(missing_ok=True)
-    if not plan["captions"]:
+    shown = visible_captions(plan)
+    if not shown:
         return None
-    (work / "captions.ass").write_text(captions.build_ass(plan["captions"], pieces, measure))
+    (work / "captions.ass").write_text(captions.build_ass(shown, pieces, measure))
     return f"{work.name}/captions.ass", captions.FONT_CACHE
+
+
+def visible_captions(plan: dict) -> list[dict]:
+    """Captions minus those overlapping an overlay marked hide_captions (it shows the words itself)."""
+    hidden = [(o["start"], o["end"]) for o in plan.get("overlays", []) if o.get("hide_captions")]
+    return [c for c in plan["captions"] if not any(c["start"] < b and c["end"] > a for a, b in hidden)]
 
 
 def source_for(config: Config, probe: dict, take_id: str) -> Path:
@@ -130,14 +175,34 @@ def render(config: Config, take_id: str, proxy: bool) -> dict:
     subtitles = write_captions(work, plan, timemap["pieces"], measure)
     quality = "proxy" if proxy else "full"
     out = work / ("render_proxy.mp4" if proxy else "render.mp4")
-    cmd = ffmpeg_command(
-        config, source, work / "ch1_48k.wav", timemap["pieces"], SIZES[quality], quality, out, subtitles,
-    )
 
     started = time.monotonic()
+    jobs = overlays.jobs_for(plan, timemap["pieces"])
+    overlay_inputs = []
+    if jobs:
+        from simplify.doctor import SYSTEM_FONT_DIRS
+
+        scale = SIZES[quality][0] / overlays.FRAME_W
+        try:
+            folders = overlays.render_frames(
+                jobs, work / "overlays" / quality, scale, [config.fonts, *SYSTEM_FONT_DIRS]
+            )
+        except FileNotFoundError as e:
+            raise MediaError(str(e)) from e
+        overlay_inputs = [(f, j.cut_start) for f, j in zip(folders, jobs)]
+
+    cut = work / ("cut_proxy.mov" if proxy else "cut.mov")
+    _run(cut_command(config, source, work / "ch1_48k.wav", timemap["pieces"], SIZES[quality], quality, cut),
+         config.work, "cut")
+    _run(finish_command(config, cut, quality, out, subtitles, overlay_inputs), config.work, "finish")
+    return {"out": out, "timemap": timemap, "seconds": time.monotonic() - started, "size": SIZES[quality]}
+
+
+def _run(cmd: list[str], cwd: Path, stage: str, timeout: float = 1800) -> None:
     try:
-        subprocess.run(cmd, capture_output=True, text=True, check=True, cwd=config.work)
+        subprocess.run(cmd, capture_output=True, text=True, check=True, cwd=cwd, timeout=timeout)
     except subprocess.CalledProcessError as e:
         tail = " / ".join(e.stderr.strip().splitlines()[-3:])
-        raise MediaError(f"ffmpeg render failed: {tail}") from e
-    return {"out": out, "timemap": timemap, "seconds": time.monotonic() - started, "size": SIZES[quality]}
+        raise MediaError(f"ffmpeg {stage} pass failed: {tail}") from e
+    except subprocess.TimeoutExpired as e:
+        raise MediaError(f"ffmpeg {stage} pass made no progress for {timeout:.0f} s and was stopped") from e

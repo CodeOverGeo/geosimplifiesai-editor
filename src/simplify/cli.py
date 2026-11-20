@@ -39,6 +39,10 @@ def build_parser() -> argparse.ArgumentParser:
     s = sub.add_parser("export", help="full-res finals and QA report into Exports/")
     s.add_argument("take_id")
 
+    s = sub.add_parser("style-test", help="render the locked brand look (templates/style-test) over stand-in footage")
+    s.add_argument("--footage", help="image or clip to use as the background (e.g. the avatar)")
+    s.add_argument("--proxy", action="store_true", help="fast 540x960 render")
+
     sub.add_parser("doctor", help="check this machine has everything the pipeline needs")
     return p
 
@@ -100,6 +104,22 @@ def main(argv: list[str] | None = None) -> int:
                   f"{summary['overlays']} overlays, {summary['sfx']} sfx{length}")
         print(f"{len(errors)} error(s), {len(issues) - len(errors)} warning(s).")
         return 1 if errors else 0
+
+    if args.command == "style-test":
+        from pathlib import Path
+
+        from simplify.media import MediaError
+        from simplify.style_test import render_style_test
+
+        try:
+            footage = Path(args.footage).expanduser() if args.footage else None
+            result = render_style_test(config, footage, proxy=args.proxy)
+        except MediaError as e:
+            print(f"simplify style-test: {e}", file=sys.stderr)
+            return 1
+        w, h = result["size"]
+        print(f"rendered {result['out']} ({w}x{h}) in {result['seconds']:.1f} s")
+        return 0
 
     if args.command == "render":
         from simplify.media import MediaError
