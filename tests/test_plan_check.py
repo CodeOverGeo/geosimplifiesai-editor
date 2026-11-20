@@ -30,7 +30,8 @@ def broken(mutate):
 def test_fixture_plan_has_no_errors():
     errors, warns = run(PLAN)
     assert errors == []
-    assert [w.where for w in warns] == ["length"]  # about 40 s, flagged for Geo
+    # No font passed: line counts are estimated (and say so). Length is about 40 s, flagged.
+    assert [w.where for w in warns] == ["captions", "length"]
 
 
 def test_fixture_plan_cuts_both_restarts():

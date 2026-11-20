@@ -16,7 +16,7 @@ SAFE_RIGHT = FRAME_W * 0.9  # platform buttons sit in the right-edge 10%
 SAFE_BOTTOM = FRAME_H * 0.8  # captions/username sit in the bottom 20%
 CAPTION_WORDS = (3, 5)
 CAPTION_MAX_LINES = 2
-# Estimate for Fraunces at caption size inside the safe width; #6 replaces it with measured widths.
+# Fallback only, when the caption font isn't available to measure real widths.
 CAPTION_LINE_CHARS = 22
 HOOK_MAX_LEAD = 0.25  # s of silence allowed before the first word
 TARGET_LENGTH = (45.0, 75.0)
@@ -66,6 +66,7 @@ def _norm(word: str) -> str:
 
 
 def wrap(text: str, width: int = CAPTION_LINE_CHARS) -> list[str]:
+    """Character-count estimate; plan-check uses captions.layout when the font is available."""
     lines: list[str] = []
     for word in text.split():
         if lines and len(lines[-1]) + 1 + len(word) <= width:
@@ -81,8 +82,13 @@ def check_plan(
     silences: list[dict] | None = None,
     duration: float | None = None,
     sfx_dir: Path | None = None,
+    measure=None,
 ) -> tuple[list[Issue], dict]:
-    """Returns (issues, summary). Schema errors stop the other checks."""
+    """Returns (issues, summary). Schema errors stop the other checks.
+
+    `measure` is a captions.Measurer; with it, caption line counts are exactly what
+    render burns in. Without it they're a character-count estimate (and a warning).
+    """
     issues = schema_issues(plan)
     if issues:
         return issues, {}
@@ -125,12 +131,20 @@ def check_plan(
     # Captions
     lo, hi = CAPTION_WORDS
     prev_end = None
+    if measure is not None:
+        from simplify.captions import layout
+
+        lines_of = lambda text: layout(text, measure)  # noqa: E731
+    else:
+        lines_of = wrap
+        if plan["captions"]:
+            W("captions", "caption font not available, so line counts are estimated from character counts")
     for i, c in enumerate(plan["captions"]):
         where = f"captions[{i}]"
         n = len(c["text"].split())
         if not lo <= n <= hi:
             E(where, f"{n} words ({lo} to {hi}): \"{c['text']}\"")
-        lines = wrap(c["text"])
+        lines = lines_of(c["text"])
         if len(lines) > CAPTION_MAX_LINES:
             E(where, f"wraps to {len(lines)} lines (max {CAPTION_MAX_LINES}): {' / '.join(lines)}")
         if c["end"] <= c["start"]:
@@ -214,7 +228,7 @@ def check_plan(
     return issues, summary
 
 
-def load_and_check(work: Path, sfx_dir: Path | None = None) -> tuple[list[Issue], dict]:
+def load_and_check(work: Path, sfx_dir: Path | None = None, measure=None) -> tuple[list[Issue], dict]:
     plan_file = work / "plan.json"
     if not plan_file.is_file():
         return [Issue("error", "plan", f"{plan_file} not found")], {}
@@ -234,4 +248,5 @@ def load_and_check(work: Path, sfx_dir: Path | None = None) -> tuple[list[Issue]
         silences=silences["silences"] if silences else None,
         duration=probe["duration"] if probe else None,
         sfx_dir=sfx_dir,
+        measure=measure,
     )
