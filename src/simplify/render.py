@@ -60,14 +60,33 @@ CUT_ENCODE = {
 }
 
 
+DEFAULT_ZOOM_CENTER = (0.5, 0.35)
+
+
+def punch_in(index: int, zoom: dict | None) -> str:
+    """Crop for the punched-in framing on every other piece (odd indexes), so each cut
+    alternates between wide and tight. Done on the full-res source before scaling, so
+    a 4K take stays sharp at 1080 wide. Returns "" for wide pieces or no zoom."""
+    if not zoom or index % 2 == 0:
+        return ""
+    amount = float(zoom.get("amount", 1.12))
+    if amount <= 1.0:
+        return ""
+    cx, cy = zoom.get("center", DEFAULT_ZOOM_CENTER)
+    return (
+        f",crop=w=trunc(iw/{amount}/2)*2:h=trunc(ih/{amount}/2)*2"
+        f":x=clip({cx}*iw-out_w/2\\,0\\,iw-out_w):y=clip({cy}*ih-out_h/2\\,0\\,ih-out_h)"
+    )
+
+
 def cut_command(
     config: Config, source: Path, audio: Path, pieces: list[dict], size: tuple[int, int],
-    quality: str, out: Path, color: list[str] | None = None,
+    quality: str, out: Path, color: list[str] | None = None, zoom: dict | None = None,
 ) -> list[str]:
-    """Pass 1: join the pieces, scale/crop, apply color (filters from color.prepare).
+    """Pass 1: frame each piece (punch-in zoom), scale/crop, join, apply color.
     Overlays are NOT added here: with ~20 seeked source inputs in one graph, an overlay
-    input reaching its end stalls ffmpeg. Color goes here so overlays and captions,
-    added in pass 2, keep their exact brand colors."""
+    input reaching its end stalls ffmpeg. Color and zoom go here so overlays and
+    captions, added in pass 2, keep their exact colors and positions."""
     w, h = size
     cmd = [config.ffmpeg, "-v", "error", "-y"]
     for p in pieces:
@@ -79,16 +98,16 @@ def cut_command(
     for i, p in enumerate(pieces):
         d = p["src_out"] - p["src_in"]
         a0, a1 = round(p["src_in"] * RATE), round(p["src_out"] * RATE)
-        graph.append(f"[{i}:v]fps={FPS},trim=duration={d:.4f},setpts=PTS-STARTPTS[v{i}]")
+        graph.append(
+            f"[{i}:v]fps={FPS},trim=duration={d:.4f},setpts=PTS-STARTPTS{punch_in(i, zoom)},"
+            f"scale={w}:{h}:force_original_aspect_ratio=increase:flags=bicubic,crop={w}:{h},setsar=1[v{i}]"
+        )
         graph.append(
             f"[s{i}]atrim=start_sample={a0}:end_sample={a1},asetpts=PTS-STARTPTS,"
             f"afade=t=in:d={FADE},afade=t=out:st={max(0.0, d - FADE):.4f}:d={FADE}[a{i}]"
         )
     graph.append("".join(f"[v{i}][a{i}]" for i in range(n)) + f"concat=n={n}:v=1:a=1[vc][ac]")
-    graph.append(
-        f"[vc]scale={w}:{h}:force_original_aspect_ratio=increase:flags=bicubic,"
-        f"crop={w}:{h},setsar=1," + "".join(f"{f}," for f in (color or [])) + "format=yuv420p[vout]"
-    )
+    graph.append("[vc]" + "".join(f"{f}," for f in (color or [])) + "format=yuv420p[vout]")
     cmd += ["-filter_complex", ";".join(graph), "-map", "[vout]", "-map", "[ac]"]
     cmd += CUT_ENCODE[quality] + ["-pix_fmt", "yuv420p", "-r", str(FPS), "-c:a", "pcm_s24le"]
     cmd += ["-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv", str(out)]
@@ -219,7 +238,8 @@ def render(config: Config, take_id: str, proxy: bool) -> dict:
     voice, swapped = prepare_voice(config, work)
     color_chain, color_report = color.prepare(config, work, plan, source)
     cut = work / ("cut_proxy.mov" if proxy else "cut.mov")
-    _run(cut_command(config, source, voice, timemap["pieces"], SIZES[quality], quality, cut, color_chain),
+    _run(cut_command(config, source, voice, timemap["pieces"], SIZES[quality], quality, cut, color_chain,
+                     plan.get("zoom")),
          config.work, "cut")
     mixes = mix.build_mixes(config, work, plan, timemap["pieces"], cut, timemap["duration"])
     _run(finish_command(config, cut, quality, out, subtitles, overlay_inputs, mixes.files["nomusic"]),

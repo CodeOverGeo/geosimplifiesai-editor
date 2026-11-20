@@ -37,7 +37,7 @@ Judgment lives in the plan; rendering is code. Keep that split.
 - Output 1080×1920, 30 fps, H.264 High, AAC 48 kHz, yuv420p, BT.709.
 - Target 45 to 75 seconds (outline target is usually 50 to 60).
 - Structure: hook in 0 to 3 s (no intro, start on the first word), one idea with one analogy and one animated visual, grounded takeaway, sign-off.
-- Pauses between lines trimmed to about 0.25 s. No jump-cut zooms unless Geo asks.
+- Pauses between lines trimmed to about 0.25 s. Every cut gets a hard punch-in to mask it: the framing alternates between normal and about 12% tighter on the face (Geo, Nov 19, 2026).
 - Keep text and overlays out of platform UI: avoid roughly the bottom 20% and the right-edge 10% of the frame (verify against current TikTok/Shorts overlays during QA).
 
 ## Brand
