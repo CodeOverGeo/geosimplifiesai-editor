@@ -8,6 +8,7 @@ dependencies = [
     "fonttools>=4.68.0",
     "jsonschema>=4.26.0",
     "numpy>=2.5.5",
+    "opencv-python-headless>=4.10,<5",
     "pillow>=13.0.0",
     "playwright>=1.48",
 ]

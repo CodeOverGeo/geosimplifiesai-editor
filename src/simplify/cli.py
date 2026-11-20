@@ -20,6 +20,11 @@ def build_parser() -> argparse.ArgumentParser:
     s = sub.add_parser("transcribe", help="word-level transcript with whisper.cpp")
     s.add_argument("take_id")
 
+    s = sub.add_parser("draft-plan", help="draft plan.json from the transcript: restart cuts, captions, framing")
+    s.add_argument("take_id")
+    s.add_argument("--force", action="store_true", help="replace an existing plan.json")
+    s.add_argument("--no-face", action="store_true", help="skip face detection (zoom center defaults to 0.5, 0.35)")
+
     s = sub.add_parser("plan-check", help="validate Work/<take-id>/plan.json")
     s.add_argument("take_id", help="take-id in Work/, or a folder holding plan.json")
 
@@ -98,6 +103,29 @@ def main(argv: list[str] | None = None) -> int:
             print(f"  {summary['keeps']} keeps, {summary['captions']} captions, "
                   f"{summary['overlays']} overlays, {summary['sfx']} sfx{length}")
         print(f"{len(errors)} error(s), {len(issues) - len(errors)} warning(s).")
+        return 1 if errors else 0
+
+    if args.command == "draft-plan":
+        from simplify.draft import draft_plan
+        from simplify.media import MediaError
+
+        try:
+            r = draft_plan(config, args.take_id, force=args.force, detect=not args.no_face)
+        except MediaError as e:
+            print(f"simplify draft-plan: {e}", file=sys.stderr)
+            return 1
+        p = r["plan"]
+        errors = [i for i in r["issues"] if i.level == "error"]
+        print(f"drafted {r['work'] / 'plan.json'} (and plan.md)")
+        print(f"  {len(p['keep'])} keeps, {len(r['restarts'])} restart(s) cut, {len(p['captions'])} captions, "
+              f"cut about {r['length']:.1f} s")
+        for x in r["restarts"]:
+            print(f"  cut   {x['cut_start']:6.2f}-{x['cut_end']:6.2f}  dropped \"{x['dropped'][:70]}\"")
+        print(f"  zoom  {p['zoom']['center']} ({r['framing_note']}); card box {r['card_note']}")
+        print(f"  plan-check: {len(errors)} error(s), {len(r['issues']) - len(errors)} warning(s)")
+        for i in errors:
+            print(i.line())
+        print("  next: highlights, overlays, sound cues, fact-check flags (see plan.md)")
         return 1 if errors else 0
 
     if args.command == "export":

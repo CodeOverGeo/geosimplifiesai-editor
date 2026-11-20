@@ -9,7 +9,7 @@ The source of truth for channel decisions is the Notion page **Command Center / 
 1. Geo drops a take in `$SIMPLIFY_ROOT/Raw`.
 2. `ingest` probes it, picks the audio channel, extracts a 16 kHz mono WAV.
 3. `transcribe` produces word-level timestamps (`transcript.json`) and a readable `transcript.txt`.
-4. **Claude writes the edit plan** (`plan.json`) from the transcript and the outline in Notion: what to keep, where captions break, which words get the orange highlight, where cards, checklist ticks and sound effects land. Claude also writes `plan.md`, a short human-readable summary for Geo to review.
+4. **Claude writes the edit plan** (`plan.json`), starting from `simplify draft-plan` (restart cuts, keeps, captions, framing) and the outline in Notion: what to keep, where captions break, which words get the orange highlight, where cards, checklist ticks and sound effects land. Claude also writes `plan.md`, a short human-readable summary for Geo to review.
 5. `render` builds the cut deterministically from `plan.json`: trims, captions, overlays, audio, color, loudness.
 6. `export` writes finals to `$SIMPLIFY_ROOT/Exports` and runs QA checks.
 7. Geo reviews and gives notes. Claude edits `plan.json` and re-renders. Never hand-edit rendered video.
@@ -71,7 +71,7 @@ The channel explains AI without the hype: no overpromising or sensationalizing w
 
 ## Conventions
 
-- Python 3.12 CLI (`simplify ingest|transcribe|plan-check|render|color-match|export|doctor`), ffmpeg/ffprobe for media, whisper.cpp (Metal) for transcription, Playwright + Chromium for rendering HTML overlay templates to transparent frames.
+- Python 3.12 CLI (`simplify ingest|transcribe|draft-plan|plan-check|render|color-match|style-test|export|doctor`), ffmpeg/ffprobe for media, whisper.cpp (Metal) for transcription, Playwright + Chromium for rendering HTML overlay templates to transparent frames.
 - Every step is re-runnable and reads/writes files in `Work/<take-id>/`. No hidden state.
 - `plan.json` is validated against `schemas/plan.schema.json` before rendering.
 - Prefer fast proxy renders (540×960) while iterating; full res only for final export.
