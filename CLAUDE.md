@@ -71,7 +71,7 @@ The channel explains AI without the hype: no overpromising or sensationalizing w
 
 ## Conventions
 
-- Python 3.12 CLI (`simplify ingest|transcribe|draft-plan|plan-check|render|color-match|style-test|export|doctor`), ffmpeg/ffprobe for media, whisper.cpp (Metal) for transcription, Playwright + Chromium for rendering HTML overlay templates to transparent frames.
+- Python 3.12 CLI (`simplify prep|ingest|transcribe|draft-plan|plan-check|render|color-match|style-test|export|doctor`; `prep` and `export --all` run a whole session), ffmpeg/ffprobe for media, whisper.cpp (Metal) for transcription, Playwright + Chromium for rendering HTML overlay templates to transparent frames.
 - Every step is re-runnable and reads/writes files in `Work/<take-id>/`. No hidden state.
 - `plan.json` is validated against `schemas/plan.schema.json` before rendering.
 - Prefer fast proxy renders (540×960) while iterating; full res only for final export.

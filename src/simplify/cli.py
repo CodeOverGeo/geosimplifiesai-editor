@@ -37,7 +37,15 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--write", action="store_true", help="write the suggestions into each take's plan.json")
 
     s = sub.add_parser("export", help="full-res finals and QA report into Exports/")
-    s.add_argument("take_id")
+    s.add_argument("take_ids", nargs="*", metavar="take_id")
+    s.add_argument("--all", action="store_true", help="every take in Work/ that has a plan.json")
+
+    s = sub.add_parser("prep", help="ingest, transcribe and draft plans for a session's takes, then color-match")
+    s.add_argument("files", nargs="*", help="takes to prep (default: every video in Raw/)")
+    s.add_argument("--force", action="store_true", help="redo ingest and transcription even if done")
+    s.add_argument("--redraft", action="store_true", help="replace existing plans with fresh drafts")
+    s.add_argument("--no-draft", action="store_true", help="stop after transcription")
+    s.add_argument("--no-color", action="store_true", help="skip color-match")
 
     s = sub.add_parser("style-test", help="render the locked brand look (templates/style-test) over stand-in footage")
     s.add_argument("--footage", help="image or clip to use as the background (e.g. the avatar)")
@@ -131,14 +139,35 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "export":
         from simplify.export import export, summary_lines
         from simplify.media import MediaError
+        from simplify.session import export_lines, export_many, takes_with_plans
 
-        try:
-            result = export(config, args.take_id)
-        except MediaError as e:
-            print(f"simplify export: {e}", file=sys.stderr)
+        ids = takes_with_plans(config) if args.all else args.take_ids
+        if not ids:
+            print("simplify export: name take-ids or pass --all" + (" (no plans in Work/)" if args.all else ""),
+                  file=sys.stderr)
             return 1
-        print("\n".join(summary_lines(result, args.take_id)))
-        return 1 if result["fails"] else 0
+        if len(ids) == 1 and not args.all:
+            try:
+                result = export(config, ids[0])
+            except MediaError as e:
+                print(f"simplify export: {e}", file=sys.stderr)
+                return 1
+            print("\n".join(summary_lines(result, ids[0])))
+            return 1 if result["fails"] else 0
+        rows = export_many(config, ids)
+        print("\n".join(export_lines(rows)))
+        return 1 if any(r["error"] or r["fails"] for r in rows) else 0
+
+    if args.command == "prep":
+        from simplify.session import prep, prep_lines
+
+        results, matched = prep(config, args.files, force=args.force, draft=not args.no_draft,
+                                match_color=not args.no_color, redraft=args.redraft)
+        if not results:
+            print(f"simplify prep: no videos given and none in {config.raw}", file=sys.stderr)
+            return 1
+        print("\n".join(prep_lines(results, matched)))
+        return 1 if any(r.error for r in results) else 0
 
     if args.command == "color-match":
         from simplify.color import color_match
