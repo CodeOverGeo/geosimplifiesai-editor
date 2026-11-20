@@ -35,7 +35,7 @@ Brand fonts (Fraunces, Inter, JetBrains Mono) can go in `Tools/Fonts` or be inst
 | `simplify ingest <file>` | done: writes `probe.json`, `audio_report.json`, `audio16k.wav`, `ch1_48k.wav`, `ch2_48k.wav` to `Work/<take-id>/` |
 | `simplify transcribe <take-id>` | done: writes `transcript.json` (segments with per-word times), `transcript.txt`, `silences.json`, `whisper_raw.json` |
 | `simplify plan-check <take-id or folder>` | done: validates `plan.json` against `schemas/plan.schema.json` and the rules below |
-| `simplify render <take-id> [--proxy]` | #5 |
+| `simplify render <take-id> [--proxy]` | rough cut done: `timemap.json` plus `render_proxy.mp4` (540x960) or `render.mp4` (1080x1920). Captions, overlays, audio and color come in #6 to #9 |
 | `simplify color-match <take-ids...>` | #9 |
 | `simplify export <take-id>` | #10 |
 

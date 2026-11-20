@@ -3,34 +3,15 @@ stereo with ch2 6 dB under ch1), ingest it, check the files in Work/."""
 
 import json
 import shutil
-import subprocess
 import wave
 
 import pytest
+from conftest import needs_ffmpeg
 
 from simplify import cli
-from simplify.config import load_config
 from simplify.ingest import take_id_for
 
-config = load_config()
-pytestmark = pytest.mark.skipif(shutil.which(config.ffmpeg) is None, reason="ffmpeg not installed")
-
-
-@pytest.fixture
-def clip(tmp_path):
-    flat, out = tmp_path / "flat.mov", tmp_path / "IMG_0001.MOV"
-    subprocess.run([
-        config.ffmpeg, "-v", "error", "-y",
-        "-f", "lavfi", "-i", "testsrc=size=320x180:rate=30:duration=2",
-        "-f", "lavfi", "-i", "sine=f=220:d=2:sample_rate=48000",
-        "-filter_complex",
-        "[1]asplit[a][b];[a]volume=0.5[l];[b]volume=0.25[r];[l][r]join=inputs=2:channel_layout=stereo[aout]",
-        "-map", "0:v", "-map", "[aout]", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac", str(flat),
-    ], check=True)
-    subprocess.run([
-        config.ffmpeg, "-v", "error", "-y", "-display_rotation:v:0", "-90", "-i", str(flat), "-c", "copy", str(out),
-    ], check=True)
-    return out
+pytestmark = needs_ffmpeg
 
 
 def test_ingest_writes_probe_report_and_wavs(clip, tmp_path, monkeypatch, capsys):
