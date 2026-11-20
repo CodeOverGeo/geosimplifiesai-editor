@@ -38,7 +38,7 @@ Brand fonts (Fraunces, Inter, JetBrains Mono) can go in `Tools/Fonts` or be inst
 | `simplify render <take-id> [--proxy]` | done through audio: `timemap.json`, `cut[_proxy].mov`, `mix_nomusic.wav`, `mix_yt.wav`, `assets.json`, `audio_mix.json`, then `render_proxy.mp4` (540x960) or `render.mp4` (1080x1920) with overlays, captions and the no-music mix. No `.srt` sidecar: an uploaded caption file would add the platform's captions on top of ours. Color from the plan is applied in the cut pass (`color.cube`, `color.json`) |
 | `simplify color-match <take-ids...> [--write]` | done: suggests `color` settings so a batch matches (`Work/color_match.json`); `--write` puts them in each plan |
 | `simplify style-test [--footage IMG] [--proxy]` | done: renders the locked look (`templates/style-test`) |
-| `simplify export <take-id>` | #10 |
+| `simplify export <take-id>` | done: full-res render, then `Exports/<take-id>_nomusic.mp4` (TikTok), `_yt.mp4` (YouTube, same picture with the music mix), `_qa.md`, `_contact.jpg`, `_assets.json`. Exits non-zero if any QA check fails |
 
 ## Word timing
 
@@ -147,6 +147,14 @@ The plan's `color` block (exposure in stops, contrast, saturation, temperature, 
 - `white_card`: render samples the box at that time, framed like the render, and neutralizes it. The span must be cut; plan-check enforces it.
 - `lut`: an optional brand LUT in `Tools/`, applied after the plan's LUT. Off unless set.
 - `simplify color-match` samples 9 frames across each take's kept material. For each take it suggests settings that correct half of the colour cast in near-grey areas (walls aren't always white) and match the batch median for exposure, contrast and saturation. Values are clamped to gentle ranges.
+
+## Export and QA
+
+`simplify export <take-id>` renders at full resolution, copies the render as the TikTok final, and remuxes the same video stream with `mix_yt.wav` for YouTube (no second encode, so the pictures are identical). The length is set from the cut, not `-shortest`, which drops the last frames when copying video.
+
+`<take-id>_qa.md` checks, per file: format (H.264 High, 1080x1920, 30 fps, yuv420p, BT.709 tags, AAC 48 kHz), faststart (moov before mdat), audio and video the same length, loudness within 1 LU of -14 LUFS, true peak at or under -1 dBTP. Per take: length 45 to 75 s (warning), plan-check errors, captions at most 2 measured lines, every sound and music file with a recorded source and license (AI-generated ones are listed), and the audio mix warnings. It also lists the plan's flags for Geo and embeds a contact sheet: a frame every 3 s with the bottom 20% and right 10% shaded red.
+
+Geo still plays both files on the iPhone and uploads one as a private draft before posting.
 
 ## Tests
 

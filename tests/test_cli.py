@@ -3,20 +3,19 @@ import pytest
 from simplify import cli
 
 
-@pytest.mark.parametrize(
-    "argv",
-    [
-        ["export", "IMG_6157"],
-    ],
-)
-def test_stubs_point_at_their_issue(argv, tmp_path, monkeypatch, capsys):
-    monkeypatch.setenv("SIMPLIFY_ROOT", str(tmp_path))
-    assert cli.main(argv) == 2
-    err = capsys.readouterr().err
-    assert f"issue #{cli.STUBS[argv[0]]}" in err
-    assert (tmp_path / "Work").is_dir()
+def test_every_command_is_wired_up():
+    sub = next(a for a in cli.build_parser()._actions if a.dest == "command")
+    assert set(sub.choices) == {
+        "ingest", "transcribe", "plan-check", "render", "color-match", "style-test", "export", "doctor",
+    }
 
 
 def test_no_command_is_an_error():
     with pytest.raises(SystemExit):
         cli.main([])
+
+
+def test_export_before_ingest_is_a_clean_error(tmp_path, monkeypatch, capsys):
+    monkeypatch.setenv("SIMPLIFY_ROOT", str(tmp_path))
+    assert cli.main(["export", "IMG_0001"]) == 1
+    assert "missing" in capsys.readouterr().err

@@ -32,6 +32,9 @@ ENCODE = {
     "proxy": ["-c:v", "libx264", "-preset", "veryfast", "-crf", "23"],
     "full": ["-c:v", "libx264", "-preset", "medium", "-crf", "18", "-profile:v", "high"],
 }
+# Stamp BT.709 on the frames themselves: in ffmpeg 9 frame colour properties win over
+# the -color_* output options, so an untagged source would otherwise ship untagged.
+BT709_FRAMES = "setparams=color_primaries=bt709:color_trc=bt709:colorspace=bt709:range=tv"
 COMMON_OUT = [
     "-pix_fmt", "yuv420p", "-r", str(FPS),
     "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv",
@@ -107,7 +110,7 @@ def cut_command(
             f"afade=t=in:d={FADE},afade=t=out:st={max(0.0, d - FADE):.4f}:d={FADE}[a{i}]"
         )
     graph.append("".join(f"[v{i}][a{i}]" for i in range(n)) + f"concat=n={n}:v=1:a=1[vc][ac]")
-    graph.append("[vc]" + "".join(f"{f}," for f in (color or [])) + "format=yuv420p[vout]")
+    graph.append("[vc]" + "".join(f"{f}," for f in (color or [])) + f"format=yuv420p,{BT709_FRAMES}[vout]")
     cmd += ["-filter_complex", ";".join(graph), "-map", "[vout]", "-map", "[ac]"]
     cmd += CUT_ENCODE[quality] + ["-pix_fmt", "yuv420p", "-r", str(FPS), "-c:a", "pcm_s24le"]
     cmd += ["-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv", str(out)]
@@ -143,7 +146,7 @@ def finish_command(
     graph.append(
         f"[{last}]null"
         + (f",subtitles=filename={subtitles[0]}:fontsdir={subtitles[1]}" if subtitles else "")
-        + ",format=yuv420p[vout]"
+        + f",format=yuv420p,{BT709_FRAMES}[vout]"
     )
     cmd += ["-filter_complex", ";".join(graph), "-map", "[vout]", "-map", audio_map]
     cmd += ENCODE[quality] + COMMON_OUT + [str(out)]
