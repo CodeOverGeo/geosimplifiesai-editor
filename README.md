@@ -1,6 +1,15 @@
 # geosimplifiesai-editor
 
-Turns a raw talking-head take into a finished, branded short for Geo Simplifies AI. Pipeline, brand and format rules are in [CLAUDE.md](CLAUDE.md).
+Deterministic Python media pipeline that turns a raw 4K talking-head iPhone take into finished, branded vertical shorts (`1080x1920`, TikTok + YouTube Shorts) for **Geo Simplifies AI** (`@geosimplifiesai`). Pipeline, brand, and format rules live in [CLAUDE.md](CLAUDE.md).
+
+## Architecture Overview
+
+Judgment lives in a declarative JSON edit plan (`plan.json`); rendering is deterministic code:
+
+- **Dual-Channel Ingest & Word-Level Alignment:** Extracts audio from 4K HEVC takes, detects clipping/dropouts across primary and DJI Mic Mini safety tracks, and runs `whisper.cpp` on Metal with DTW token alignment plus speech-onset snapping so cuts land within 80 ms of audio onset.
+- **Schema-Validated Edit Plans (`schemas/plan.schema.json`):** `simplify draft-plan` detects spoken sentence restarts, chunks 2-line captions, locates face centers for alternating 12% punch-in cuts, and emits `plan.json` + a human-readable `plan.md` review brief. `simplify plan-check` enforces schema, safe-zone, font-metric, and timing invariants before a single frame renders.
+- **Reproducible Overlays, Captions & 3D LUT Color:** Renders HTML/CSS motion templates (`templates/`) frame-by-frame to transparent RGBA PNGs via Playwright Chromium, builds a static `FrauncesCaption.ttf` face so `libass` line breaks match measured metrics, and generates a 33-point BT.709 `.cube` 3D LUT from white-card sampling and batch median color matching.
+- **Broadcast Loudness & Automated Export QA:** Crossfades to the safety track on clipped spans, ducks music via sidechain compression, normalizes integrated loudness to `-14 LUFS` (`<= -1 dBTP`), and writes per-video QA reports (`_qa.md`) with safe-zone contact sheets and licensed asset manifests.
 
 ## Setup
 
@@ -190,4 +199,4 @@ Geo still plays both files on the iPhone and uploads one as a private draft befo
 uv run pytest
 ```
 
-GitHub Actions runs the suite on every pull request and push to `main` (`.github/workflows/tests.yml`): Ubuntu 24.04 with its ffmpeg (which has libass), Python 3.12 via `uv`, the three OFL brand fonts from google/fonts, and Playwright Chromium, so caption and overlay tests run too. Tests that need a whisper model skip there. It runs on Linux rather than macOS because this is a private repo and macOS minutes cost about 10x.
+GitHub Actions runs the suite on every pull request and push to `main` (`.github/workflows/tests.yml`): Ubuntu 24.04 with its ffmpeg (which has libass), Python 3.12 via `uv`, the three OFL brand fonts from google/fonts, and Playwright Chromium, so caption and overlay tests run too. Tests that need a local whisper model skip in CI.
